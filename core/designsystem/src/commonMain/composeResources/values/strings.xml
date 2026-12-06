@@ -1,0 +1,181 @@
+<resources>
+    <string name="app_name">Pulse</string>
+    <string name="app_title">pulse.</string>
+    <string name="app_subtitle">Live Market &amp; Currency Tracker</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_live">Live feed</string>
+    <string name="status_reconnecting">Reconnecting…</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="hero_eyebrow">Performance overview</string>
+    <string name="hero_title">Live currency tracker.</string>
+    <string name="hero_subtitle">Real-time market rates and performance indicators on a single screen.</string>
+    <string name="last_updated">Last update</string>
+    <string name="watchlist_title">Watchlist</string>
+    <string name="waiting_live_data">Waiting for live data stream…</string>
+    <string name="col_instrument">Instrument</string>
+    <string name="col_bid">Bid</string>
+    <string name="col_ask">Ask</string>
+    <string name="col_mid">Mid Price</string>
+    <string name="col_daily">Daily</string>
+    <string name="chart_title">Live price chart</string>
+    <string name="chart_caption">Real-time tick movements</string>
+    <string name="market_closed">Market closed</string>
+    <string name="disclaimer">Data: BiQuote · MT5 Feed · For informational purposes only.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="reset_defaults">Reset to Defaults</string>
+    <string name="theme_section">Appearance &amp; Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_day">Day</string>
+    <string name="theme_night">Night</string>
+    <string name="tab_order_title">Menu Order</string>
+    <string name="initial_tab">Initial Tab</string>
+    <string name="dev_tools_title">Developer &amp; Design Tools</string>
+    <string name="inspecto_title">Inspecto Network Inspector</string>
+    <string name="inspecto_subtitle">Inspect live network requests and SignalR packets</string>
+    <string name="previo_title">Previo Component Catalog</string>
+    <string name="previo_subtitle">Browse component catalog and previews</string>
+    <string name="open_btn">Open</string>
+    <string name="open_catalog_btn">Open Catalog</string>
+    <string name="sort_desc">Sort</string>
+    <string name="make_initial_tab">Set as Initial Tab</string>
+
+    <!-- Converter -->
+    <string name="converter_title">Currency Converter</string>
+    <string name="amount_label">Amount</string>
+    <string name="source_unit">Source Currency</string>
+    <string name="target_unit">Target Currency</string>
+    <string name="converted_amount">CONVERTED AMOUNT</string>
+    <string name="rate_not_found">Exchange rate unavailable</string>
+    <string name="convertible_units">Convertible Units</string>
+    <string name="swap">Swap</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorite Instruments</string>
+    <string name="favorites_empty">No favorite instruments added yet. Tap the ⭐ icon on any card to add it to your favorites.</string>
+
+    <!-- Charts -->
+    <string name="charts_title">Market Charts</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Markets</string>
+    <string name="tab_charts">Charts</string>
+    <string name="tab_converter">Converter</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Categories -->
+    <string name="cat_all">All</string>
+    <string name="cat_forex">Currencies</string>
+    <string name="cat_commodity">Commodities</string>
+    <string name="cat_crypto">Crypto</string>
+    <string name="cat_index">Indices</string>
+    <string name="cat_favorites">Favorites</string>
+
+    <!-- Search & Promo -->
+    <string name="search_placeholder">Search symbol, currency or asset…</string>
+    <string name="hero_headline">Real-time currency &amp;\nmarket flow</string>
+    <string name="promo_title_1">Track the Markets,</string>
+    <string name="promo_title_2">Catch Opportunities!</string>
+    <string name="market_movement">Market Movement</string>
+    <string name="gainers">Gainers</string>
+    <string name="losers">Losers</string>
+    <string name="waiting_data">Waiting for data…</string>
+    <string name="economic_calendar">Economic Calendar</string>
+    <string name="today">Today</string>
+
+    <!-- Detail Screen -->
+    <string name="live_price">LIVE PRICE</string>
+    <string name="depth_spread">Market Depth &amp; Spread</string>
+    <string name="bid_label">BID</string>
+    <string name="ask_label">ASK</string>
+    <string name="spread_label">SPREAD</string>
+    <string name="live_calculator">Live Currency Calculator</string>
+    <string name="symbol_details">Symbol Details</string>
+    <string name="code_label">Symbol Code</string>
+    <string name="precision_label">Precision</string>
+    <string name="market_status">Market Status</string>
+    <string name="data_source">Data Source</string>
+    <string name="data_source_value">BiQuote Feed / SignalR</string>
+    <string name="set_alert">Set Price Alert</string>
+    <string name="save_alert">Save Alert</string>
+    <string name="cancel">Cancel</string>
+    <string name="alert_desc">Visual alarm triggers when target price level is reached.</string>
+    <string name="target_price">Target Price</string>
+    <string name="back">Back</string>
+
+    <!-- Components -->
+    <string name="cross_rate_title">Cross Rate Matrix</string>
+    <string name="cross_rate_subtitle">Live Pair Matrix</string>
+    <string name="price_range_title">Day\'s Price Range</string>
+    <string name="tap_for_detail">Tap chart for detail</string>
+    <string name="timestamp_label">Timestamp</string>
+    <string name="close_btn">Close</string>
+    <string name="points_live_format">%d Points (Live)</string>
+    <string name="lowest_price_label">Lowest: </string>
+    <string name="highest_price_label">Highest: </string>
+    <string name="chart_session_desc">Chart: All ticks received during session</string>
+    <string name="point_detail_title">%s - Point Detail</string>
+    <string name="price_mid_label">Price (Mid)</string>
+    <string name="session_data_desc">This data has been recorded live from the socket during the session.</string>
+    <string name="low_label">Low: </string>
+    <string name="high_label">High: </string>
+    <string name="chart_type_line">Line</string>
+    <string name="chart_type_candle">Candlestick</string>
+    <string name="loading">Loading…</string>
+    <string name="selected_label">Selected: </string>
+    <string name="date_label">Date</string>
+    <string name="open_label">Open</string>
+    <string name="no_ohlc_data">OHLC Data Unavailable</string>
+    <string name="impact_high">High</string>
+    <string name="impact_medium">Medium</string>
+    <string name="impact_low">Low</string>
+
+    <!-- Currencies & Assets -->
+    <string name="curr_usd">US Dollar</string>
+    <string name="curr_try">Turkish Lira</string>
+    <string name="curr_eur">Euro</string>
+    <string name="curr_gbp">British Pound</string>
+    <string name="curr_chf">Swiss Franc</string>
+    <string name="curr_cad">Canadian Dollar</string>
+    <string name="curr_jpy">Japanese Yen</string>
+    <string name="curr_aud">Australian Dollar</string>
+    <string name="curr_sar">Saudi Riyal</string>
+    <string name="curr_aed">UAE Dirham</string>
+    <string name="curr_rub">Russian Ruble</string>
+    <string name="curr_nzd">New Zealand Dollar</string>
+    <string name="curr_xau">Gold Ounce</string>
+    <string name="curr_xag">Silver Ounce</string>
+    <string name="curr_xpt">Platinum</string>
+    <string name="curr_xpd">Palladium</string>
+    <string name="curr_brent">Brent Crude Oil</string>
+    <string name="curr_wti">US Crude Oil</string>
+    <string name="curr_natgas">Natural Gas</string>
+    <string name="curr_copper">Copper Spot</string>
+    <string name="curr_btc">Bitcoin</string>
+    <string name="curr_eth">Ethereum</string>
+    <string name="curr_sol">Solana</string>
+    <string name="curr_xrp">Ripple</string>
+    <string name="curr_ada">Cardano</string>
+    <string name="curr_doge">Dogecoin</string>
+    <string name="curr_avax">Avalanche</string>
+    <string name="curr_bnb">BNB</string>
+    <string name="curr_dot">Polkadot</string>
+    <string name="curr_link">Chainlink</string>
+    <string name="curr_ltc">Litecoin</string>
+    <string name="curr_bist100">BIST 100 Index</string>
+    <string name="curr_spx500">S&amp;P 500 Index</string>
+    <string name="curr_nas100">NASDAQ 100 Index</string>
+    <string name="curr_ger40">DAX 40 Index</string>
+
+    <!-- Formats -->
+    <string name="display_format">%1$s/%2$s</string>
+    <string name="description_format">%1$s / %2$s</string>
+    <string name="live_price_format">Live Price: %1$s</string>
+    <string name="range_format">Range: %1$s - %2$s</string>
+    <string name="precision_format">%1$d Digits</string>
+</resources>

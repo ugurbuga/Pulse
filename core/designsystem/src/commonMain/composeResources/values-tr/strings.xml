@@ -1,0 +1,181 @@
+<resources>
+    <string name="app_name">Pulse</string>
+    <string name="app_title">pulse.</string>
+    <string name="app_subtitle">Canlı Piyasa ve Döviz Takibi</string>
+    <string name="status_connecting">Bağlantı kuruluyor…</string>
+    <string name="status_live">Canlı akış</string>
+    <string name="status_reconnecting">Yeniden bağlanıyor…</string>
+    <string name="status_disconnected">Bağlantı kesildi</string>
+    <string name="hero_eyebrow">Performans özeti</string>
+    <string name="hero_title">Anlık döviz ve piyasa akışı.</string>
+    <string name="hero_subtitle">Döviz kurları ve finansal veriler tek ekranda.</string>
+    <string name="last_updated">Son güncelleme</string>
+    <string name="watchlist_title">Takip listesi</string>
+    <string name="waiting_live_data">Canlı veri akışı bekleniyor…</string>
+    <string name="col_instrument">Enstrüman</string>
+    <string name="col_bid">Alış</string>
+    <string name="col_ask">Satış</string>
+    <string name="col_mid">Orta fiyat</string>
+    <string name="col_daily">Günlük</string>
+    <string name="chart_title">Canlı fiyat grafiği</string>
+    <string name="chart_caption">Gerçek zamanlı fiyat hareketleri</string>
+    <string name="market_closed">Piyasa kapalı</string>
+    <string name="disclaimer">Veri: BiQuote · MT5 akışı · Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="reset_defaults">Varsayılana Sıfırla</string>
+    <string name="theme_section">Görünüm ve Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_auto">Otomatik</string>
+    <string name="theme_day">Gündüz</string>
+    <string name="theme_night">Gece</string>
+    <string name="tab_order_title">Alt Menü Sıralaması</string>
+    <string name="initial_tab">Açılış Sekmesi</string>
+    <string name="dev_tools_title">Geliştirici &amp; Tasarım Araçları</string>
+    <string name="inspecto_title">Inspecto Network Inspector</string>
+    <string name="inspecto_subtitle">Canlı ağ isteklerini ve SignalR paketlerini inceleyin</string>
+    <string name="previo_title">Previo Component Catalog</string>
+    <string name="previo_subtitle">Bileşen kataloğunu ve preview'ları inceleyin</string>
+    <string name="open_btn">Aç</string>
+    <string name="open_catalog_btn">Kataloğu Aç</string>
+    <string name="sort_desc">Sırala</string>
+    <string name="make_initial_tab">Açılış Sekmesi Yap</string>
+
+    <!-- Converter -->
+    <string name="converter_title">Döviz Çevirici</string>
+    <string name="amount_label">Miktar</string>
+    <string name="source_unit">Kaynak Birim</string>
+    <string name="target_unit">Hedef Birim</string>
+    <string name="converted_amount">DÖNÜŞTÜRÜLEN TUTAR</string>
+    <string name="rate_not_found">Çeviri kuru alınamadı</string>
+    <string name="convertible_units">Çevrilebilir Birim</string>
+    <string name="swap">Değiştir</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favori Enstrümanlar</string>
+    <string name="favorites_empty">Henüz favori enstrüman eklenmedi. Kartlar üzerindeki ⭐ simgesine dokunarak favorilerinize ekleyebilirsiniz.</string>
+
+    <!-- Charts -->
+    <string name="charts_title">Piyasa Grafikleri</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Ana Sayfa</string>
+    <string name="tab_charts">Grafikler</string>
+    <string name="tab_converter">Çevirici</string>
+    <string name="tab_favorites">Favoriler</string>
+    <string name="tab_settings">Ayarlar</string>
+
+    <!-- Categories -->
+    <string name="cat_all">Tümü</string>
+    <string name="cat_forex">Döviz</string>
+    <string name="cat_commodity">Emtia</string>
+    <string name="cat_crypto">Kripto</string>
+    <string name="cat_index">Endeks</string>
+    <string name="cat_favorites">Favoriler</string>
+
+    <!-- Search & Promo -->
+    <string name="search_placeholder">Sembol, döviz veya varlık ara…</string>
+    <string name="hero_headline">Anlık döviz ve\npiyasa akışı</string>
+    <string name="promo_title_1">Piyasaları Takip Et,</string>
+    <string name="promo_title_2">Fırsatları Yakala!</string>
+    <string name="market_movement">Piyasa Hareketi</string>
+    <string name="gainers">Yükselenler</string>
+    <string name="losers">Düşenler</string>
+    <string name="waiting_data">Veriler bekleniyor…</string>
+    <string name="economic_calendar">Ekonomik Takvim</string>
+    <string name="today">Bugün</string>
+
+    <!-- Detail Screen -->
+    <string name="live_price">CANLI FİYAT</string>
+    <string name="depth_spread">Piyasa Derinliği &amp; Makas (Spread)</string>
+    <string name="bid_label">ALIŞ (BID)</string>
+    <string name="ask_label">SATIŞ (ASK)</string>
+    <string name="spread_label">MAKAS (SPREAD)</string>
+    <string name="live_calculator">Canlı Döviz Hesaplayıcı</string>
+    <string name="symbol_details">Detaylı Sembol Bilgileri</string>
+    <string name="code_label">Sembol Kodu</string>
+    <string name="precision_label">Hassasiyet</string>
+    <string name="market_status">Piyasa Durumu</string>
+    <string name="data_source">Veri Kaynağı</string>
+    <string name="data_source_value">BiQuote Akışı / SignalR</string>
+    <string name="set_alert">Alarm Kur</string>
+    <string name="save_alert">Alarmı Kaydet</string>
+    <string name="cancel">İptal</string>
+    <string name="alert_desc">Hedef fiyat seviyesine ulaşıldığında görsel alarm tetiklenir.</string>
+    <string name="target_price">Hedef Fiyat</string>
+    <string name="back">Geri</string>
+
+    <!-- Components -->
+    <string name="cross_rate_title">Çapraz Kur Matrisi</string>
+    <string name="cross_rate_subtitle">Canlı Parite Matrisi</string>
+    <string name="price_range_title">Günün Fiyat Aralığı</string>
+    <string name="tap_for_detail">Detay için grafiğe dokunun</string>
+    <string name="timestamp_label">Zaman Damgası</string>
+    <string name="close_btn">Kapat</string>
+    <string name="points_live_format">%d Nokta (Canlı)</string>
+    <string name="lowest_price_label">En Düşük: </string>
+    <string name="highest_price_label">En Yüksek: </string>
+    <string name="chart_session_desc">Grafik: Oturum Boyunca Alınan Tüm Ticker\'lar</string>
+    <string name="point_detail_title">%s - Nokta Detayı</string>
+    <string name="price_mid_label">Fiyat (Mid)</string>
+    <string name="session_data_desc">Bu veri oturum boyunca soketten anlık olarak kaydedilmiştir.</string>
+    <string name="low_label">Düşük: </string>
+    <string name="high_label">Yüksek: </string>
+    <string name="chart_type_line">Çizgi</string>
+    <string name="chart_type_candle">Mum</string>
+    <string name="loading">Yükleniyor…</string>
+    <string name="selected_label">Seçilen: </string>
+    <string name="date_label">Date</string>
+    <string name="open_label">Açılış</string>
+    <string name="no_ohlc_data">OHLC Verisi Bulunamadı</string>
+    <string name="impact_high">Yüksek</string>
+    <string name="impact_medium">Orta</string>
+    <string name="impact_low">Düşük</string>
+
+    <!-- Currencies & Assets -->
+    <string name="curr_usd">ABD Doları</string>
+    <string name="curr_try">Türk Lirası</string>
+    <string name="curr_eur">Euro</string>
+    <string name="curr_gbp">İngiliz Sterlini</string>
+    <string name="curr_chf">İsviçre Frangı</string>
+    <string name="curr_cad">Kanada Doları</string>
+    <string name="curr_jpy">Japon Yeni</string>
+    <string name="curr_aud">Avustralya Doları</string>
+    <string name="curr_sar">Suudi Riyali</string>
+    <string name="curr_aed">BAE Dirhemi</string>
+    <string name="curr_rub">Rus Rublesi</string>
+    <string name="curr_nzd">Yeni Zelanda Doları</string>
+    <string name="curr_xau">Ons Altın</string>
+    <string name="curr_xag">Ons Gümüş</string>
+    <string name="curr_xpt">Platin</string>
+    <string name="curr_xpd">Paladyum</string>
+    <string name="curr_brent">Brent Ham Petrol</string>
+    <string name="curr_wti">US Crude Ham Petrol</string>
+    <string name="curr_natgas">Doğalgaz Spot</string>
+    <string name="curr_copper">Bakır Spot</string>
+    <string name="curr_btc">Bitcoin</string>
+    <string name="curr_ETH">Ethereum</string>
+    <string name="curr_sol">Solana</string>
+    <string name="curr_xrp">Ripple</string>
+    <string name="curr_ada">Cardano</string>
+    <string name="curr_doge">Dogecoin</string>
+    <string name="curr_avax">Avalanche</string>
+    <string name="curr_bnb">BNB</string>
+    <string name="curr_dot">Polkadot</string>
+    <string name="curr_link">Chainlink</string>
+    <string name="curr_ltc">Litecoin</string>
+    <string name="curr_bist100">BIST 100 Endeksi</string>
+    <string name="curr_spx500">S&amp;P 500 Endeksi</string>
+    <string name="curr_nas100">NASDAQ 100 Endeksi</string>
+    <string name="curr_ger40">DAX 40 Endeksi</string>
+
+    <!-- Formats -->
+    <string name="display_format">%1$s/%2$s</string>
+    <string name="description_format">%1$s / %2$s</string>
+    <string name="live_price_format">Anlık Fiyat: %1$s</string>
+    <string name="range_format">Aralık: %1$s - %2$s</string>
+    <string name="precision_format">%1$d Basamak</string>
+</resources>
