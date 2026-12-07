@@ -30,12 +30,14 @@ import com.ugurbuga.pulse.core.domain.model.UserSettings
 
 fun loadUserSettings(): UserSettings {
     val initialTabStr = LocalSettingsStorage.getString("initial_tab", MarketTabId.HOME.name)
-    val initialTab = runCatching { MarketTabId.valueOf(initialTabStr) }.getOrDefault(MarketTabId.HOME)
+    val initialTab =
+        runCatching { MarketTabId.valueOf(initialTabStr) }.getOrDefault(MarketTabId.HOME)
 
     val allTabs = MarketTabId.entries.toList()
     val tabOrderStr = LocalSettingsStorage.getString("tab_order", "")
     val tabOrder = if (tabOrderStr.isNotBlank()) {
-        val parsed = tabOrderStr.split(",").mapNotNull { runCatching { MarketTabId.valueOf(it.trim()) }.getOrNull() }
+        val parsed = tabOrderStr.split(",")
+            .mapNotNull { runCatching { MarketTabId.valueOf(it.trim()) }.getOrNull() }
         if (parsed.size == allTabs.size && parsed.containsAll(allTabs)) {
             parsed
         } else {
@@ -46,7 +48,8 @@ fun loadUserSettings(): UserSettings {
     }
 
     val themeOptionStr = LocalSettingsStorage.getString("theme_option", ThemeOption.DARK.name)
-    val themeOption = runCatching { ThemeOption.valueOf(themeOptionStr) }.getOrDefault(ThemeOption.DARK)
+    val themeOption =
+        runCatching { ThemeOption.valueOf(themeOptionStr) }.getOrDefault(ThemeOption.DARK)
 
     return UserSettings(
         themeOption = themeOption,
@@ -129,12 +132,14 @@ fun PulseApp(
                             onReconnect = { viewModel.reconnect() }
                         )
                     }
+
                     MarketTabId.CONVERTER -> {
                         ConverterScreen(
                             ticks = uiState.ticks,
                             onNavigateToAssets = { selectedTab = MarketTabId.FAVORITES }
                         )
                     }
+
                     MarketTabId.FAVORITES -> {
                         AssetsScreen(
                             state = uiState,
@@ -143,9 +148,11 @@ fun PulseApp(
                             onCategoryChange = { cat -> viewModel.setAssetsCategory(cat) }
                         )
                     }
+
                     MarketTabId.NEWS -> {
                         NewsScreen()
                     }
+
                     MarketTabId.SETTINGS -> {
                         SettingsScreen(
                             userSettings = userSettings,

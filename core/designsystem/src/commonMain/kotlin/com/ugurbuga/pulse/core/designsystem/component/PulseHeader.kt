@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
@@ -141,7 +141,11 @@ fun LogoSlashesCanvas(
     }
 }
 
-@Preview(name = "[DesignSystem] [10] [PulseHeader] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [10] [PulseHeader] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun HeaderDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -155,7 +159,11 @@ fun HeaderDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [10] [PulseHeader] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [10] [PulseHeader] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun HeaderLightPreview() {
     PulseTheme(darkTheme = false) {

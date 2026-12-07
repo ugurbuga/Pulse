@@ -58,21 +58,81 @@ fun PulseTheme(
     )
 
     val pulseTypography = Typography(
-        displayLarge = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp),
-        displayMedium = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp),
-        displaySmall = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp),
-        headlineLarge = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp),
-        headlineMedium = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-        headlineSmall = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp),
-        titleLarge = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp),
-        titleMedium = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-        titleSmall = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
-        bodyLarge = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp),
-        bodyMedium = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp),
-        bodySmall = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp),
-        labelLarge = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
-        labelMedium = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp),
-        labelSmall = TextStyle(fontFamily = outfitFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp)
+        displayLarge = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 32.sp
+        ),
+        displayMedium = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp
+        ),
+        displaySmall = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp
+        ),
+        titleLarge = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp
+        ),
+        titleMedium = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp
+        ),
+        titleSmall = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp
+        ),
+        bodySmall = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp
+        ),
+        labelLarge = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp
+        ),
+        labelMedium = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp
+        ),
+        labelSmall = TextStyle(
+            fontFamily = outfitFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp
+        )
     )
 
     CompositionLocalProvider(

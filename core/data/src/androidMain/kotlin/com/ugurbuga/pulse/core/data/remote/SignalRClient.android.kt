@@ -50,17 +50,25 @@ actual class SignalRClient actual constructor() {
                     jsonElement.jsonArray.forEach { elem ->
                         try {
                             ticks.add(jsonParser.decodeFromJsonElement(TickDto.serializer(), elem))
-                        } catch (_: Exception) {}
+                        } catch (_: Exception) {
+                        }
                     }
                 } else if (jsonElement is JsonObject) {
                     try {
-                        ticks.add(jsonParser.decodeFromJsonElement(TickDto.serializer(), jsonElement))
-                    } catch (_: Exception) {}
+                        ticks.add(
+                            jsonParser.decodeFromJsonElement(
+                                TickDto.serializer(),
+                                jsonElement
+                            )
+                        )
+                    } catch (_: Exception) {
+                    }
                 }
                 ticks.forEach { tick ->
                     _tickFlow.tryEmit(tick)
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }, Any::class.java)
 
         connection.onClosed { error ->
@@ -83,7 +91,8 @@ actual class SignalRClient actual constructor() {
     actual fun stop() {
         try {
             hubConnection?.stop()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
         hubConnection = null
         _connectionStatus.value = ConnectionStatus.Connecting
     }

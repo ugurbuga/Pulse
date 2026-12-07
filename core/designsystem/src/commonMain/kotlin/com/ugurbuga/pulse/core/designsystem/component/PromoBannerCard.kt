@@ -24,15 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.promo_title_1
 import com.ugurbuga.pulse.core.designsystem.generated.resources.promo_title_2
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PromoBannerCard(
@@ -91,7 +91,11 @@ fun PromoBannerCard(
     }
 }
 
-@Preview(name = "[DesignSystem] [9] [PromoBannerCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [9] [PromoBannerCard] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun PromoBannerCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -101,7 +105,11 @@ fun PromoBannerCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [9] [PromoBannerCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [9] [PromoBannerCard] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun PromoBannerCardLightPreview() {
     PulseTheme(darkTheme = false) {

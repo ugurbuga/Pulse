@@ -37,9 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.designsystem.util.noRippleClickable
@@ -80,13 +80,19 @@ fun PriceCard(
     }
 
     val dayDiff = tick?.dayDiffPercent ?: 0.0
-    val changeColor = if (dayDiff > 0) colors.positive else if (dayDiff < 0) colors.negative else colors.textSecondary
+    val changeColor =
+        if (dayDiff > 0) colors.positive else if (dayDiff < 0) colors.negative else colors.textSecondary
     val arrowPrefix = if (dayDiff > 0) "▲ " else if (dayDiff < 0) "▼ " else ""
 
     val flagEmoji = getFlagEmoji(symbol)
     val formattedPair = if (symbol.length == 6) "${symbol.take(3)} / ${symbol.drop(3)}" else symbol
-    val categoryText = if (symbol.contains("USD") || symbol.contains("TRY") || symbol.contains("EUR")) "Forex" else "Market"
-    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
+    val categoryText =
+        if (symbol.contains("USD") || symbol.contains("TRY") || symbol.contains("EUR")) "Forex" else "Market"
+    val decimals =
+        if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains(
+                "ETH"
+            )
+        ) 2 else 4
 
     Box(
         modifier = modifier
@@ -356,7 +362,11 @@ fun parseFormattedNumber(input: String): Double? {
     return normalized.toDoubleOrNull()
 }
 
-@Preview(name = "[DesignSystem] [8] [PriceCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [8] [PriceCard] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun PriceCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -381,7 +391,11 @@ fun PriceCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [8] [PriceCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [8] [PriceCard] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun PriceCardLightPreview() {
     PulseTheme(darkTheme = false) {

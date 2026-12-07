@@ -13,6 +13,7 @@ actual object LocalSettingsStorage {
         try {
             prefs.put(key, value)
             prefs.flush()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 }

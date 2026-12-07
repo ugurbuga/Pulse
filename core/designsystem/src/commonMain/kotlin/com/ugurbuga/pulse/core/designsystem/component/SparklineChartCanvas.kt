@@ -31,24 +31,24 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.chart_session_desc
 import com.ugurbuga.pulse.core.designsystem.generated.resources.close_btn
 import com.ugurbuga.pulse.core.designsystem.generated.resources.highest_price_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.lowest_price_label
-import com.ugurbuga.pulse.core.designsystem.generated.resources.points_live_format
 import com.ugurbuga.pulse.core.designsystem.generated.resources.point_detail_title
+import com.ugurbuga.pulse.core.designsystem.generated.resources.points_live_format
 import com.ugurbuga.pulse.core.designsystem.generated.resources.price_mid_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.session_data_desc
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tap_for_detail
 import com.ugurbuga.pulse.core.designsystem.generated.resources.timestamp_label
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SparklineChartCanvas(
@@ -59,7 +59,11 @@ fun SparklineChartCanvas(
 ) {
     val themeColors = PulseColors.colors
     var selectedPoint by remember { mutableStateOf<TickHistoryPoint?>(null) }
-    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
+    val decimals =
+        if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains(
+                "ETH"
+            )
+        ) 2 else 4
 
     val historyPoints = remember(liveHistory, currentPrice) {
         if (liveHistory.isNotEmpty()) {
@@ -142,7 +146,10 @@ fun SparklineChartCanvas(
                         val stepX = width / (historyPoints.size - 1)
                         val points = historyPoints.mapIndexed { index, point ->
                             val normY = ((point.price - min) / range).toFloat()
-                            Offset(index * stepX, height - (normY * (height - 8.dp.toPx()) + 4.dp.toPx()))
+                            Offset(
+                                index * stepX,
+                                height - (normY * (height - 8.dp.toPx()) + 4.dp.toPx())
+                            )
                         }
 
                         val path = Path().apply {
@@ -175,7 +182,11 @@ fun SparklineChartCanvas(
                             val selIndex = historyPoints.indexOf(sel)
                             if (selIndex != -1) {
                                 val p = points[selIndex]
-                                drawCircle(color = themeColors.textPrimary, radius = 5.dp.toPx(), center = p)
+                                drawCircle(
+                                    color = themeColors.textPrimary,
+                                    radius = 5.dp.toPx(),
+                                    center = p
+                                )
                                 drawCircle(color = lineColor, radius = 3.dp.toPx(), center = p)
                             }
                         }
@@ -190,7 +201,12 @@ fun SparklineChartCanvas(
             ) {
                 Column {
                     Text(
-                        text = "${stringResource(Res.string.lowest_price_label)}${formatPrice(min, decimals)}",
+                        text = "${stringResource(Res.string.lowest_price_label)}${
+                            formatPrice(
+                                min,
+                                decimals
+                            )
+                        }",
                         fontSize = 11.sp,
                         color = themeColors.textSecondary
                     )
@@ -202,7 +218,12 @@ fun SparklineChartCanvas(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "${stringResource(Res.string.highest_price_label)}${formatPrice(max, decimals)}",
+                        text = "${stringResource(Res.string.highest_price_label)}${
+                            formatPrice(
+                                max,
+                                decimals
+                            )
+                        }",
                         fontSize = 11.sp,
                         color = themeColors.textSecondary
                     )
@@ -255,8 +276,14 @@ fun ChartPointDetailDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HorizontalDivider(color = themeColors.border)
-                ChartDetailRow(label = stringResource(Res.string.price_mid_label), value = formatPrice(point.price, decimals))
-                ChartDetailRow(label = stringResource(Res.string.timestamp_label), value = formatChartTime(point.timestamp))
+                ChartDetailRow(
+                    label = stringResource(Res.string.price_mid_label),
+                    value = formatPrice(point.price, decimals)
+                )
+                ChartDetailRow(
+                    label = stringResource(Res.string.timestamp_label),
+                    value = formatChartTime(point.timestamp)
+                )
                 HorizontalDivider(color = themeColors.border)
                 Text(
                     text = stringResource(Res.string.session_data_desc),
@@ -304,7 +331,11 @@ fun formatChartTime(timestamp: Long): String {
     return "$h:$m:$s"
 }
 
-@Preview(name = "[DesignSystem] [11] [SparklineChartCanvas] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [11] [SparklineChartCanvas] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun SparklineChartCanvasDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -318,7 +349,11 @@ fun SparklineChartCanvasDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [11] [SparklineChartCanvas] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [11] [SparklineChartCanvas] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun SparklineChartCanvasLightPreview() {
     PulseTheme(darkTheme = false) {

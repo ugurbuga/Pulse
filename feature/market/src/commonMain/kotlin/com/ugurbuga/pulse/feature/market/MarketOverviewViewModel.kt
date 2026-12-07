@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.ugurbuga.pulse.core.data.local.LocalSettingsStorage
 import com.ugurbuga.pulse.core.data.remote.RemoteSymbolDto
 import com.ugurbuga.pulse.core.data.repository.MarketRepositoryImpl
-import com.ugurbuga.pulse.core.domain.repository.MarketRepository
 import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
-import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
 import com.ugurbuga.pulse.core.domain.model.ThemeOption
+import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
+import com.ugurbuga.pulse.core.domain.repository.MarketRepository
 import com.ugurbuga.pulse.feature.market.state.MarketUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,14 +48,17 @@ class MarketOverviewViewModel(
         assetsCategoryState
     ) { args ->
         val status = args[0] as ConnectionStatus
+
         @Suppress("UNCHECKED_CAST")
         val ticks = args[1] as Map<String, CurrencyTick>
+
         @Suppress("UNCHECKED_CAST")
         val history = args[2] as Map<String, List<TickHistoryPoint>>
         val selected = args[3] as String
         val detail = args[4] as String?
         val category = args[5] as String
         val query = args[6] as String
+
         @Suppress("UNCHECKED_CAST")
         val remoteSyms = args[7] as List<RemoteSymbolDto>
         val assetsQuery = args[8] as String
@@ -95,7 +98,8 @@ class MarketOverviewViewModel(
         favoriteSymbolsState.value = savedFavs
 
         val themeOptionStr = LocalSettingsStorage.getString("theme_option", ThemeOption.DARK.name)
-        val themeOption = runCatching { ThemeOption.valueOf(themeOptionStr) }.getOrDefault(ThemeOption.DARK)
+        val themeOption =
+            runCatching { ThemeOption.valueOf(themeOptionStr) }.getOrDefault(ThemeOption.DARK)
         if (themeOption == ThemeOption.LIGHT) {
             isDarkThemeState.value = false
         } else if (themeOption == ThemeOption.DARK) {

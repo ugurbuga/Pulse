@@ -44,8 +44,8 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.go_to_source
 import com.ugurbuga.pulse.core.designsystem.generated.resources.news_detail_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.next_news
 import com.ugurbuga.pulse.core.designsystem.generated.resources.prev_news
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NewsDetailScreen(
@@ -147,10 +147,19 @@ fun NewsDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (!pub.isNullOrBlank()) {
-                                Text(text = pub, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeColors.primary)
+                                Text(
+                                    text = pub,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = themeColors.primary
+                                )
                             }
                             if (!pubDate.isNullOrBlank()) {
-                                Text(text = pubDate, fontSize = 11.sp, color = themeColors.textSecondary)
+                                Text(
+                                    text = pubDate,
+                                    fontSize = 11.sp,
+                                    color = themeColors.textSecondary
+                                )
                             }
                         }
                         HorizontalDivider(color = themeColors.border)
@@ -213,7 +222,11 @@ fun NewsDetailScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (currentIndex > 0) themeColors.surfaceSecondary else themeColors.surfaceSecondary.copy(alpha = 0.4f))
+                        .background(
+                            if (currentIndex > 0) themeColors.surfaceSecondary else themeColors.surfaceSecondary.copy(
+                                alpha = 0.4f
+                            )
+                        )
                         .clickable(enabled = currentIndex > 0) {
                             if (currentIndex > 0) currentIndex--
                         }
@@ -223,14 +236,20 @@ fun NewsDetailScreen(
                         text = stringResource(Res.string.prev_news),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (currentIndex > 0) themeColors.textPrimary else themeColors.textSecondary.copy(alpha = 0.5f)
+                        color = if (currentIndex > 0) themeColors.textPrimary else themeColors.textSecondary.copy(
+                            alpha = 0.5f
+                        )
                     )
                 }
 
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (currentIndex < newsList.size - 1) themeColors.surfaceSecondary else themeColors.surfaceSecondary.copy(alpha = 0.4f))
+                        .background(
+                            if (currentIndex < newsList.size - 1) themeColors.surfaceSecondary else themeColors.surfaceSecondary.copy(
+                                alpha = 0.4f
+                            )
+                        )
                         .clickable(enabled = currentIndex < newsList.size - 1) {
                             if (currentIndex < newsList.size - 1) currentIndex++
                         }
@@ -240,7 +259,9 @@ fun NewsDetailScreen(
                         text = stringResource(Res.string.next_news),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (currentIndex < newsList.size - 1) themeColors.textPrimary else themeColors.textSecondary.copy(alpha = 0.5f)
+                        color = if (currentIndex < newsList.size - 1) themeColors.textPrimary else themeColors.textSecondary.copy(
+                            alpha = 0.5f
+                        )
                     )
                 }
             }

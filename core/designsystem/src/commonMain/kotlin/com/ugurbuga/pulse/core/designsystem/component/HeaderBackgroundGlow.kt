@@ -13,8 +13,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 
@@ -81,7 +81,11 @@ fun HeaderBackgroundGlow(
     }
 }
 
-@Preview(name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun HeaderBackgroundGlowDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -95,7 +99,11 @@ fun HeaderBackgroundGlowDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun HeaderBackgroundGlowLightPreview() {
     PulseTheme(darkTheme = false) {

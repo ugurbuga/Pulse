@@ -37,12 +37,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ugurbuga.pulse.core.data.remote.CalendarEventDto
 import com.ugurbuga.pulse.core.data.remote.MarketNewsItemDto
 import com.ugurbuga.pulse.core.data.remote.MarketSnapshotApi
 import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
+import com.ugurbuga.pulse.core.designsystem.component.HighLowRangeBar
+import com.ugurbuga.pulse.core.designsystem.component.HistoricalChartCanvas
+import com.ugurbuga.pulse.core.designsystem.component.formatChartTime
+import com.ugurbuga.pulse.core.designsystem.component.formatPercent
+import com.ugurbuga.pulse.core.designsystem.component.formatPrice
+import com.ugurbuga.pulse.core.designsystem.component.parseFormattedNumber
+import com.ugurbuga.pulse.core.designsystem.component.sanitizeNumberInput
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.ask_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.back
@@ -61,21 +69,13 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.precision_format
 import com.ugurbuga.pulse.core.designsystem.generated.resources.precision_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.spread_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.symbol_details
-import org.jetbrains.compose.resources.stringResource
-import com.ugurbuga.pulse.core.designsystem.component.HighLowRangeBar
-import com.ugurbuga.pulse.core.designsystem.component.HistoricalChartCanvas
-import com.ugurbuga.pulse.core.designsystem.component.formatPrice
-import com.ugurbuga.pulse.core.designsystem.component.formatPercent
-import com.ugurbuga.pulse.core.designsystem.component.formatChartTime
-import com.ugurbuga.pulse.core.designsystem.component.parseFormattedNumber
-import com.ugurbuga.pulse.core.designsystem.component.sanitizeNumberInput
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun InstrumentDetailScreen(
@@ -109,7 +109,11 @@ fun InstrumentDetailScreen(
     val isPositive = dayDiff >= 0
     val changeColor = if (isPositive) themeColors.positive else themeColors.negative
     val arrowPrefix = if (isPositive) "▲ " else "▼ "
-    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
+    val decimals =
+        if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains(
+                "ETH"
+            )
+        ) 2 else 4
 
     val prices = history.map { it.price }
     val lowPrice = prices.minOrNull() ?: (currentMid * 0.99)
@@ -120,12 +124,19 @@ fun InstrumentDetailScreen(
     val spread = ask - bid
 
     val historyPrices = history.map { it.price }
-    val sma20 = if (historyPrices.size >= 5) historyPrices.takeLast(20.coerceAtMost(historyPrices.size)).average() else null
-    val sma50 = if (historyPrices.size >= 10) historyPrices.takeLast(50.coerceAtMost(historyPrices.size)).average() else null
+    val sma20 =
+        if (historyPrices.size >= 5) historyPrices.takeLast(20.coerceAtMost(historyPrices.size))
+            .average() else null
+    val sma50 =
+        if (historyPrices.size >= 10) historyPrices.takeLast(50.coerceAtMost(historyPrices.size))
+            .average() else null
     val rsi14 = if (historyPrices.size >= 3) {
-        val changes = historyPrices.takeLast(15.coerceAtMost(historyPrices.size)).zipWithNext { a, b -> b - a }
-        val gains = changes.filter { it > 0 }.map { it }.average().let { if (it.isNaN()) 0.0 else it }
-        val losses = changes.filter { it < 0 }.map { -it }.average().let { if (it.isNaN()) 0.0001 else it }
+        val changes = historyPrices.takeLast(15.coerceAtMost(historyPrices.size))
+            .zipWithNext { a, b -> b - a }
+        val gains =
+            changes.filter { it > 0 }.map { it }.average().let { if (it.isNaN()) 0.0 else it }
+        val losses =
+            changes.filter { it < 0 }.map { -it }.average().let { if (it.isNaN()) 0.0001 else it }
         val rs = gains / losses.coerceAtLeast(0.00001)
         (100.0 - (100.0 / (1.0 + rs))).coerceIn(0.0, 100.0)
     } else null
@@ -283,7 +294,11 @@ fun InstrumentDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(stringResource(Res.string.bid_label), fontSize = 11.sp, color = themeColors.textSecondary)
+                            Text(
+                                stringResource(Res.string.bid_label),
+                                fontSize = 11.sp,
+                                color = themeColors.textSecondary
+                            )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = formatPrice(tick?.bid, decimals),
@@ -294,7 +309,11 @@ fun InstrumentDetailScreen(
                         }
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(Res.string.spread_label), fontSize = 10.sp, color = themeColors.textSecondary)
+                            Text(
+                                stringResource(Res.string.spread_label),
+                                fontSize = 10.sp,
+                                color = themeColors.textSecondary
+                            )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = formatPrice(spread, decimals),
@@ -305,7 +324,11 @@ fun InstrumentDetailScreen(
                         }
 
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(stringResource(Res.string.ask_label), fontSize = 11.sp, color = themeColors.textSecondary)
+                            Text(
+                                stringResource(Res.string.ask_label),
+                                fontSize = 11.sp,
+                                color = themeColors.textSecondary
+                            )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = formatPrice(tick?.ask, decimals),
@@ -341,8 +364,12 @@ fun InstrumentDetailScreen(
                             fontWeight = FontWeight.Bold,
                             color = themeColors.textPrimary
                         )
-                        val trendSignal = if (currentMid > (sma20 ?: currentMid)) "Yükseliş (Bullish)" else "Düşüş (Bearish)"
-                        val trendColor = if (currentMid > (sma20 ?: currentMid)) themeColors.positive else themeColors.negative
+                        val trendSignal = if (currentMid > (sma20
+                                ?: currentMid)
+                        ) "Yükseliş (Bullish)" else "Düşüş (Bearish)"
+                        val trendColor = if (currentMid > (sma20
+                                ?: currentMid)
+                        ) themeColors.positive else themeColors.negative
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
@@ -361,7 +388,10 @@ fun InstrumentDetailScreen(
 
                     DetailStatRow("SMA 20 (Hareketli Ort.)", formatPrice(sma20, decimals))
                     DetailStatRow("SMA 50 (Hareketli Ort.)", formatPrice(sma50, decimals))
-                    DetailStatRow("RSI 14 (Momentum)", if (rsi14 != null) formatPrice(rsi14, 2) else "—")
+                    DetailStatRow(
+                        "RSI 14 (Momentum)",
+                        if (rsi14 != null) formatPrice(rsi14, 2) else "—"
+                    )
                 }
             }
 
@@ -498,9 +528,18 @@ fun InstrumentDetailScreen(
                     HorizontalDivider(color = themeColors.border)
 
                     DetailStatRow(stringResource(Res.string.code_label), symbol)
-                    DetailStatRow(stringResource(Res.string.precision_label), stringResource(Res.string.precision_format, decimals))
-                    DetailStatRow(stringResource(Res.string.market_status), tick?.marketState ?: stringResource(Res.string.open_label))
-                    DetailStatRow(stringResource(Res.string.data_source), stringResource(Res.string.data_source_value))
+                    DetailStatRow(
+                        stringResource(Res.string.precision_label),
+                        stringResource(Res.string.precision_format, decimals)
+                    )
+                    DetailStatRow(
+                        stringResource(Res.string.market_status),
+                        tick?.marketState ?: stringResource(Res.string.open_label)
+                    )
+                    DetailStatRow(
+                        stringResource(Res.string.data_source),
+                        stringResource(Res.string.data_source_value)
+                    )
                     DetailStatRow(
                         stringResource(Res.string.last_updated),
                         tick?.let { formatChartTime(it.timestamp) } ?: "—"
@@ -553,7 +592,12 @@ fun DetailStatRow(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(text = label, fontSize = 12.sp, color = themeColors.textSecondary)
-        Text(text = value, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeColors.textPrimary)
+        Text(
+            text = value,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = themeColors.textPrimary
+        )
     }
 }
 
@@ -669,7 +713,11 @@ fun LiveCurrencyConverterCard(
     }
 }
 
-@Preview(name = "[Market] [5] [InstrumentDetailScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[Market] [5] [InstrumentDetailScreen] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun InstrumentDetailScreenDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -688,7 +736,11 @@ fun InstrumentDetailScreenDarkPreview() {
     }
 }
 
-@Preview(name = "[Market] [5] [InstrumentDetailScreen] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[Market] [5] [InstrumentDetailScreen] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun InstrumentDetailScreenLightPreview() {
     PulseTheme(darkTheme = false) {

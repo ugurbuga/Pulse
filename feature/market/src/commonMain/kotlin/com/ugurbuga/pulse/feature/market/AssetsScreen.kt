@@ -37,10 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.data.remote.RemoteSymbolDto
+import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.assets_not_found
 import com.ugurbuga.pulse.core.designsystem.generated.resources.assets_search_placeholder
@@ -52,12 +53,11 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_forex
 import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_index
 import com.ugurbuga.pulse.core.designsystem.generated.resources.search_icon_desc
 import com.ugurbuga.pulse.core.designsystem.generated.resources.select_icon_desc
-import org.jetbrains.compose.resources.stringResource
-import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.MarketCategory
 import com.ugurbuga.pulse.feature.market.state.MarketUiState
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AssetsScreen(
@@ -133,8 +133,20 @@ fun AssetsScreen(
             OutlinedTextField(
                 value = state.assetsSearchQuery,
                 onValueChange = onSearchQueryChange,
-                placeholder = { Text(stringResource(Res.string.assets_search_placeholder), fontSize = 12.sp, color = themeColors.textSecondary) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.search_icon_desc), tint = themeColors.primary) },
+                placeholder = {
+                    Text(
+                        stringResource(Res.string.assets_search_placeholder),
+                        fontSize = 12.sp,
+                        color = themeColors.textSecondary
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Search,
+                        contentDescription = stringResource(Res.string.search_icon_desc),
+                        tint = themeColors.primary
+                    )
+                },
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = themeColors.primary,
@@ -160,7 +172,8 @@ fun AssetsScreen(
             ) {
                 categoryItems.forEach { (category, icon) ->
                     val isSelected = category == state.assetsCategory
-                    val containerBg = if (isSelected) themeColors.primary else themeColors.surfaceSecondary
+                    val containerBg =
+                        if (isSelected) themeColors.primary else themeColors.surfaceSecondary
                     val contentColor = if (isSelected) Color.White else themeColors.textSecondary
 
                     Row(
@@ -252,15 +265,35 @@ fun AssetsScreen(
     }
 }
 
-@Preview(name = "[Market] [4] [AssetsScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[Market] [4] [AssetsScreen] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun AssetsScreenDarkPreview() {
     PulseTheme(darkTheme = true) {
         AssetsScreen(
             state = MarketUiState(
                 remoteSymbols = listOf(
-                    RemoteSymbolDto("USDTRY", "US Dollar vs Turkish Lira", "Forex", "FOREX", "TRY", 4, true),
-                    RemoteSymbolDto("EURTRY", "Euro vs Turkish Lira", "Forex", "FOREX", "TRY", 4, true)
+                    RemoteSymbolDto(
+                        "USDTRY",
+                        "US Dollar vs Turkish Lira",
+                        "Forex",
+                        "FOREX",
+                        "TRY",
+                        4,
+                        true
+                    ),
+                    RemoteSymbolDto(
+                        "EURTRY",
+                        "Euro vs Turkish Lira",
+                        "Forex",
+                        "FOREX",
+                        "TRY",
+                        4,
+                        true
+                    )
                 )
             )
         )

@@ -8,7 +8,12 @@ enum class MarketCategory(val code: String) {
 
     companion object {
         fun fromCode(code: String): MarketCategory? {
-            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) || it.name.equals(code, ignoreCase = true) }
+            return entries.firstOrNull {
+                it.code.equals(code, ignoreCase = true) || it.name.equals(
+                    code,
+                    ignoreCase = true
+                )
+            }
         }
     }
 }

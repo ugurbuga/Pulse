@@ -14,6 +14,7 @@ actual object LocalSettingsStorage {
     actual fun putString(key: String, value: String) {
         try {
             window.localStorage.setItem(key, value)
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 }

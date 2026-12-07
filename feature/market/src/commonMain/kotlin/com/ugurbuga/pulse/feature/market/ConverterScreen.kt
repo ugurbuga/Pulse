@@ -35,24 +35,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
+import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
+import com.ugurbuga.pulse.core.designsystem.component.formatPrice
+import com.ugurbuga.pulse.core.designsystem.component.parseFormattedNumber
+import com.ugurbuga.pulse.core.designsystem.component.sanitizeNumberInput
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.add_assets_btn
 import com.ugurbuga.pulse.core.designsystem.generated.resources.amount_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.converter_banner_note
 import com.ugurbuga.pulse.core.designsystem.generated.resources.converter_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.source_unit
-import org.jetbrains.compose.resources.stringResource
-import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
-import com.ugurbuga.pulse.core.designsystem.component.formatPrice
-import com.ugurbuga.pulse.core.designsystem.component.parseFormattedNumber
-import com.ugurbuga.pulse.core.designsystem.component.sanitizeNumberInput
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ConverterScreen(
@@ -114,7 +114,11 @@ fun ConverterScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(themeColors.surfaceSecondary)
-                    .border(0.5.dp, themeColors.primary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                    .border(
+                        0.5.dp,
+                        themeColors.primary.copy(alpha = 0.5f),
+                        RoundedCornerShape(12.dp)
+                    )
                     .padding(14.dp)
             ) {
                 Row(
@@ -195,7 +199,12 @@ fun ConverterScreen(
                                 .padding(8.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(text = "Kaynak: $sourceUnit", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = themeColors.primary)
+                                Text(
+                                    text = "Kaynak: $sourceUnit",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = themeColors.primary
+                                )
                                 LazyRow(
                                     state = lazyListState,
                                     modifier = Modifier.fillMaxWidth(),
@@ -203,8 +212,10 @@ fun ConverterScreen(
                                 ) {
                                     itemsIndexed(allUnits) { index, unit ->
                                         val isSel = unit == sourceUnit
-                                        val bg = if (isSel) themeColors.primary else Color.Transparent
-                                        val fg = if (isSel) themeColors.background else themeColors.textSecondary
+                                        val bg =
+                                            if (isSel) themeColors.primary else Color.Transparent
+                                        val fg =
+                                            if (isSel) themeColors.background else themeColors.textSecondary
                                         Box(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(6.dp))
@@ -218,7 +229,12 @@ fun ConverterScreen(
                                                 }
                                                 .padding(horizontal = 6.dp, vertical = 4.dp)
                                         ) {
-                                            Text(text = unit, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = fg)
+                                            Text(
+                                                text = unit,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = fg
+                                            )
                                         }
                                     }
                                 }
@@ -257,7 +273,14 @@ fun ConverterScreen(
                         rowUnits.forEach { targetUnit ->
                             val rate = calculateConversionRate(sourceUnit, targetUnit, ticks)
                             val converted = if (rate != null) amount * rate else 0.0
-                            val decimals = if (targetUnit in listOf("JPY", "XAU", "XAG", "BTC", "ETH")) 2 else 4
+                            val decimals = if (targetUnit in listOf(
+                                    "JPY",
+                                    "XAU",
+                                    "XAG",
+                                    "BTC",
+                                    "ETH"
+                                )
+                            ) 2 else 4
 
                             Box(
                                 modifier = Modifier
@@ -283,13 +306,24 @@ fun ConverterScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "1 $sourceUnit = ${formatPrice(rate, decimals)} $targetUnit",
+                                        text = "1 $sourceUnit = ${
+                                            formatPrice(
+                                                rate,
+                                                decimals
+                                            )
+                                        } $targetUnit",
                                         fontSize = 9.sp,
                                         color = themeColors.textSecondary
                                     )
-                                    val inverseRate = if (rate != null && rate > 0) 1.0 / rate else null
+                                    val inverseRate =
+                                        if (rate != null && rate > 0) 1.0 / rate else null
                                     Text(
-                                        text = "1 $targetUnit = ${formatPrice(inverseRate, decimals)} $sourceUnit",
+                                        text = "1 $targetUnit = ${
+                                            formatPrice(
+                                                inverseRate,
+                                                decimals
+                                            )
+                                        } $sourceUnit",
                                         fontSize = 9.sp,
                                         color = themeColors.textSecondary
                                     )
@@ -309,7 +343,11 @@ fun ConverterScreen(
     }
 }
 
-fun calculateConversionRate(sourceUnit: String, targetUnit: String, ticks: Map<String, CurrencyTick>): Double? {
+fun calculateConversionRate(
+    sourceUnit: String,
+    targetUnit: String,
+    ticks: Map<String, CurrencyTick>
+): Double? {
     if (sourceUnit == targetUnit) return 1.0
 
     val directCode = "$sourceUnit$targetUnit"
@@ -319,11 +357,13 @@ fun calculateConversionRate(sourceUnit: String, targetUnit: String, ticks: Map<S
     ticks[reverseCode]?.mid?.let { if (it > 0) return 1.0 / it }
 
     val sourceToTry = if (sourceUnit == "TRY") 1.0 else {
-        ticks["${sourceUnit}TRY"]?.mid ?: ticks["TRY$sourceUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
+        ticks["${sourceUnit}TRY"]?.mid
+            ?: ticks["TRY$sourceUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
     }
 
     val targetToTry = if (targetUnit == "TRY") 1.0 else {
-        ticks["${targetUnit}TRY"]?.mid ?: ticks["TRY$targetUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
+        ticks["${targetUnit}TRY"]?.mid
+            ?: ticks["TRY$targetUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
     }
 
     if (sourceToTry != null && targetToTry != null && targetToTry > 0.0) {
@@ -331,11 +371,13 @@ fun calculateConversionRate(sourceUnit: String, targetUnit: String, ticks: Map<S
     }
 
     val sourceToUsd = if (sourceUnit == "USD") 1.0 else {
-        ticks["${sourceUnit}USD"]?.mid ?: ticks["USD$sourceUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
+        ticks["${sourceUnit}USD"]?.mid
+            ?: ticks["USD$sourceUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
     }
 
     val targetToUsd = if (targetUnit == "USD") 1.0 else {
-        ticks["${targetUnit}USD"]?.mid ?: ticks["USD$targetUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
+        ticks["${targetUnit}USD"]?.mid
+            ?: ticks["USD$targetUnit"]?.mid?.let { m -> if (m > 0) 1.0 / m else null }
     }
 
     if (sourceToUsd != null && targetToUsd != null && targetToUsd > 0.0) {
@@ -353,7 +395,11 @@ val sampleConverterTicks = mapOf(
     "XAUUSD" to CurrencyTick("XAUUSD", 2650.0, 2655.0, 2652.5, 0.45)
 )
 
-@Preview(name = "[Market] [3] [ConverterScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[Market] [3] [ConverterScreen] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun ConverterScreenDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -361,7 +407,11 @@ fun ConverterScreenDarkPreview() {
     }
 }
 
-@Preview(name = "[Market] [3] [ConverterScreen] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[Market] [3] [ConverterScreen] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun ConverterScreenLightPreview() {
     PulseTheme(darkTheme = false) {

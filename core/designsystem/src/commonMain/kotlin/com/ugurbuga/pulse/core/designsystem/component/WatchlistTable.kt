@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
@@ -26,11 +27,10 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.col_daily
 import com.ugurbuga.pulse.core.designsystem.generated.resources.col_instrument
 import com.ugurbuga.pulse.core.designsystem.generated.resources.col_mid
 import com.ugurbuga.pulse.core.designsystem.generated.resources.waiting_live_data
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun WatchlistTable(
@@ -102,7 +102,11 @@ fun WatchlistTable(
             BoxTextRow(text = stringResource(Res.string.waiting_live_data))
         } else {
             availableTicks.forEachIndexed { index, tick ->
-                val decimals = if (tick.symbol.contains("JPY") || tick.symbol.contains("XAU") || tick.symbol.contains("BTC") || tick.symbol.contains("ETH")) 2 else 4
+                val decimals =
+                    if (tick.symbol.contains("JPY") || tick.symbol.contains("XAU") || tick.symbol.contains(
+                            "BTC"
+                        ) || tick.symbol.contains("ETH")
+                    ) 2 else 4
                 WatchlistRow(
                     tick = tick,
                     symbol = tick.symbol,
@@ -126,7 +130,8 @@ private fun WatchlistRow(
 ) {
     val themeColors = PulseColors.colors
     val dayDiff = tick.dayDiffPercent
-    val diffColor = if (dayDiff > 0) themeColors.positive else if (dayDiff < 0) themeColors.negative else themeColors.textSecondary
+    val diffColor =
+        if (dayDiff > 0) themeColors.positive else if (dayDiff < 0) themeColors.negative else themeColors.textSecondary
     val arrowPrefix = if (dayDiff > 0) "▲ " else if (dayDiff < 0) "▼ " else ""
 
     Row(
@@ -201,7 +206,11 @@ private fun BoxTextRow(text: String) {
     }
 }
 
-@Preview(name = "[DesignSystem] [13] [WatchlistTable] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [13] [WatchlistTable] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun WatchlistTableDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -216,7 +225,11 @@ fun WatchlistTableDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [13] [WatchlistTable] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [13] [WatchlistTable] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun WatchlistTableLightPreview() {
     PulseTheme(darkTheme = false) {

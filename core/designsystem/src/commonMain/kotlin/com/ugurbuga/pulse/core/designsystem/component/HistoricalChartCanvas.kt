@@ -33,16 +33,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ugurbuga.pulse.core.data.remote.MarketSnapshotApi
-import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
-import com.ugurbuga.pulse.core.designsystem.generated.resources.status_live
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
@@ -92,11 +89,21 @@ fun HistoricalChartCanvas(
         touchedIndex = null
         isLoading = true
         withContext(Dispatchers.Default) {
-            val interval = if (selectedTimeframe == ChartTimeframe.LIVE) "1m" else selectedTimeframe.interval
-            val fetched = snapshotApi.fetchOhlcData(symbol, interval = interval, limit = selectedTimeframe.pointCount)
+            val interval =
+                if (selectedTimeframe == ChartTimeframe.LIVE) "1m" else selectedTimeframe.interval
+            val fetched = snapshotApi.fetchOhlcData(
+                symbol,
+                interval = interval,
+                limit = selectedTimeframe.pointCount
+            )
             if (fetched.isNotEmpty()) {
                 ohlcHistory = fetched.mapNotNull { candle ->
-                    val price = listOfNotNull(candle.close, candle.open, candle.high, candle.low).firstOrNull { it > 0.0 }
+                    val price = listOfNotNull(
+                        candle.close,
+                        candle.open,
+                        candle.high,
+                        candle.low
+                    ).firstOrNull { it > 0.0 }
                     val timeStr = candle.openTime ?: ""
                     val time = runCatching {
                         if (timeStr.isBlank()) {
@@ -122,7 +129,11 @@ fun HistoricalChartCanvas(
         }
     }
 
-    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("XAG") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
+    val decimals =
+        if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("XAG") || symbol.contains(
+                "BTC"
+            ) || symbol.contains("ETH")
+        ) 2 else 4
 
     val history = remember(liveHistory, ohlcHistory, selectedTimeframe) {
         val raw = if (selectedTimeframe == ChartTimeframe.LIVE) {
@@ -181,7 +192,8 @@ fun HistoricalChartCanvas(
     val lineColor = if (isPositive) themeColors.positive else themeColors.negative
 
     val startTime = history.firstOrNull()?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
-    val midTime = history.getOrNull(history.size / 2)?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
+    val midTime =
+        history.getOrNull(history.size / 2)?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
     val endTime = history.lastOrNull()?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
 
     Box(
@@ -206,7 +218,10 @@ fun HistoricalChartCanvas(
                         color = themeColors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
                             text = formatPrice(latestPrice, decimals),
                             fontSize = 20.sp,
@@ -233,7 +248,8 @@ fun HistoricalChartCanvas(
                     ChartType.entries.forEach { type ->
                         val isSelected = selectedChartType == type
                         val bg = if (isSelected) themeColors.primary else Color.Transparent
-                        val fg = if (isSelected) themeColors.background else themeColors.textSecondary
+                        val fg =
+                            if (isSelected) themeColors.background else themeColors.textSecondary
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
@@ -271,8 +287,18 @@ fun HistoricalChartCanvas(
                         .alpha(if (isTouched) 1f else 0f),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Tarih: ${formatExactTimestamp(pt.timestamp)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = themeColors.textPrimary)
-                    Text(text = "Kur: ${formatPrice(pt.price, decimals)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = themeColors.primary)
+                    Text(
+                        text = "Tarih: ${formatExactTimestamp(pt.timestamp)}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textPrimary
+                    )
+                    Text(
+                        text = "Kur: ${formatPrice(pt.price, decimals)}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.primary
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -289,9 +315,24 @@ fun HistoricalChartCanvas(
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.End
                 ) {
-                    Text(text = formatPrice(maxPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
-                    Text(text = formatPrice(midPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
-                    Text(text = formatPrice(minPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
+                    Text(
+                        text = formatPrice(maxPrice, decimals),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textSecondary
+                    )
+                    Text(
+                        text = formatPrice(midPrice, decimals),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textSecondary
+                    )
+                    Text(
+                        text = formatPrice(minPrice, decimals),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textSecondary
+                    )
                 }
 
                 // Chart Canvas Container with Touch Interaction
@@ -307,9 +348,11 @@ fun HistoricalChartCanvas(
                             .pointerInput(prices) {
                                 detectTapGestures { offset ->
                                     val width = size.width
-                                    val stepX = if (prices.size > 1) width / (prices.size - 1) else width
+                                    val stepX =
+                                        if (prices.size > 1) width / (prices.size - 1) else width
                                     if (stepX > 0) {
-                                        val idx = (offset.x / stepX).roundToInt().coerceIn(0, prices.size - 1)
+                                        val idx = (offset.x / stepX).roundToInt()
+                                            .coerceIn(0, prices.size - 1)
                                         touchedIndex = idx
                                     }
                                 }
@@ -321,7 +364,10 @@ fun HistoricalChartCanvas(
 
                         val points = prices.mapIndexed { index, price ->
                             val normalizedY = ((price - minPrice) / priceRange).toFloat()
-                            Offset(index * stepX, height - (normalizedY * (height - 16.dp.toPx()) + 8.dp.toPx()))
+                            Offset(
+                                index * stepX,
+                                height - (normalizedY * (height - 16.dp.toPx()) + 8.dp.toPx())
+                            )
                         }
 
                         if (selectedChartType == ChartType.LINE) {
@@ -341,7 +387,10 @@ fun HistoricalChartCanvas(
                             drawPath(
                                 path = fillPath,
                                 brush = Brush.verticalGradient(
-                                    colors = listOf(lineColor.copy(alpha = 0.35f), Color.Transparent)
+                                    colors = listOf(
+                                        lineColor.copy(alpha = 0.35f),
+                                        Color.Transparent
+                                    )
                                 )
                             )
                             drawPath(
@@ -368,12 +417,17 @@ fun HistoricalChartCanvas(
                                 val high = max(open, close) + (priceRange * 0.02)
                                 val low = min(open, close) - (priceRange * 0.02)
 
-                                val highY = height - (((high - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
-                                val lowY = height - (((low - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
-                                val openY = height - (((open - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
-                                val closeY = height - (((close - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val highY =
+                                    height - (((high - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val lowY =
+                                    height - (((low - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val openY =
+                                    height - (((open - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val closeY =
+                                    height - (((close - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
 
-                                val candleColor = if (close >= open) themeColors.positive else themeColors.negative
+                                val candleColor =
+                                    if (close >= open) themeColors.positive else themeColors.negative
 
                                 drawLine(
                                     color = candleColor,
@@ -389,7 +443,10 @@ fun HistoricalChartCanvas(
                                 drawRect(
                                     color = candleColor,
                                     topLeft = Offset(p.x - candleWidth / 2f, topBody),
-                                    size = androidx.compose.ui.geometry.Size(candleWidth, bodyHeight)
+                                    size = androidx.compose.ui.geometry.Size(
+                                        candleWidth,
+                                        bodyHeight
+                                    )
                                 )
                             }
                         }
@@ -444,8 +501,10 @@ fun HistoricalChartCanvas(
             ) {
                 ChartTimeframe.entries.forEach { timeframe ->
                     val isSelected = selectedTimeframe == timeframe
-                    val chipBg = if (isSelected) themeColors.primary else themeColors.surfaceSecondary
-                    val chipText = if (isSelected) themeColors.background else themeColors.textSecondary
+                    val chipBg =
+                        if (isSelected) themeColors.primary else themeColors.surfaceSecondary
+                    val chipText =
+                        if (isSelected) themeColors.background else themeColors.textSecondary
 
                     Box(
                         modifier = Modifier
@@ -482,7 +541,11 @@ fun formatExactTimestamp(timestamp: Long): String {
     }.getOrDefault("—")
 }
 
-@Preview(name = "[DesignSystem] [6] [HistoricalChartCanvas] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [6] [HistoricalChartCanvas] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun HistoricalChartCanvasDarkPreview() {
     PulseTheme(darkTheme = true) {

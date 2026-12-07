@@ -19,8 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
@@ -86,7 +86,11 @@ fun StatusBadge(
     }
 }
 
-@Preview(name = "[DesignSystem] [12] [StatusBadge] [Live]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [12] [StatusBadge] [Live]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun StatusBadgeLivePreview() {
     PulseTheme(darkTheme = true) {
@@ -96,7 +100,11 @@ fun StatusBadgeLivePreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [12] [StatusBadge] [Connecting]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [12] [StatusBadge] [Connecting]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun StatusBadgeConnectingLightPreview() {
     PulseTheme(darkTheme = false) {

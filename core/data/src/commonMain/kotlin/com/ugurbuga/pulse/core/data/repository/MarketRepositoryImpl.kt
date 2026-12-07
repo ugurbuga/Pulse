@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Clock
 import kotlin.random.Random
+import kotlin.time.Clock
 
 class MarketRepositoryImpl(
     private val snapshotApi: MarketSnapshotApi = MarketSnapshotApi(),
@@ -34,8 +34,10 @@ class MarketRepositoryImpl(
 
     override val connectionStatus: StateFlow<ConnectionStatus> = signalRClient.connectionStatus
 
-    private val _priceHistoryStream = MutableStateFlow<Map<String, List<TickHistoryPoint>>>(emptyMap())
-    override val priceHistoryStream: StateFlow<Map<String, List<TickHistoryPoint>>> = _priceHistoryStream.asStateFlow()
+    private val _priceHistoryStream =
+        MutableStateFlow<Map<String, List<TickHistoryPoint>>>(emptyMap())
+    override val priceHistoryStream: StateFlow<Map<String, List<TickHistoryPoint>>> =
+        _priceHistoryStream.asStateFlow()
 
     suspend fun fetchRemoteSymbols(): List<RemoteSymbolDto> = withContext(Dispatchers.Default) {
         snapshotApi.fetchSymbolsWithDays(7)

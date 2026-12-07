@@ -27,19 +27,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_converter
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_favorites
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_home
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_news
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_settings
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.MarketTabId
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BottomNavigationBar(
@@ -54,7 +54,11 @@ fun BottomNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .background(themeColors.surface, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-            .border(0.5.dp, themeColors.border, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .border(
+                0.5.dp,
+                themeColors.border,
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+            )
             .padding(vertical = 12.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
@@ -64,10 +68,25 @@ fun BottomNavigationBar(
             val tintColor = if (isSelected) themeColors.primary else themeColors.textSecondary
             val tabInfo: Pair<ImageVector, String> = when (tabId) {
                 MarketTabId.HOME -> Pair(Icons.Filled.Home, stringResource(Res.string.tab_home))
-                MarketTabId.CONVERTER -> Pair(Icons.Filled.CurrencyExchange, stringResource(Res.string.tab_converter))
-                MarketTabId.FAVORITES -> Pair(Icons.Filled.Star, stringResource(Res.string.tab_favorites))
-                MarketTabId.NEWS -> Pair(Icons.Filled.Newspaper, stringResource(Res.string.tab_news))
-                MarketTabId.SETTINGS -> Pair(Icons.Filled.Settings, stringResource(Res.string.tab_settings))
+                MarketTabId.CONVERTER -> Pair(
+                    Icons.Filled.CurrencyExchange,
+                    stringResource(Res.string.tab_converter)
+                )
+
+                MarketTabId.FAVORITES -> Pair(
+                    Icons.Filled.Star,
+                    stringResource(Res.string.tab_favorites)
+                )
+
+                MarketTabId.NEWS -> Pair(
+                    Icons.Filled.Newspaper,
+                    stringResource(Res.string.tab_news)
+                )
+
+                MarketTabId.SETTINGS -> Pair(
+                    Icons.Filled.Settings,
+                    stringResource(Res.string.tab_settings)
+                )
             }
             val icon = tabInfo.first
             val label = tabInfo.second
@@ -108,28 +127,48 @@ fun BottomNavigationBar(
     }
 }
 
-@Preview(name = "[DesignSystem] [1] [BottomNavigationBar] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [1] [BottomNavigationBar] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun BottomNavigationBarDarkPreview() {
     PulseTheme(darkTheme = true) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             BottomNavigationBar(
                 selectedTab = MarketTabId.HOME,
-                tabOrder = listOf(MarketTabId.HOME, MarketTabId.CONVERTER, MarketTabId.FAVORITES, MarketTabId.NEWS, MarketTabId.SETTINGS),
+                tabOrder = listOf(
+                    MarketTabId.HOME,
+                    MarketTabId.CONVERTER,
+                    MarketTabId.FAVORITES,
+                    MarketTabId.NEWS,
+                    MarketTabId.SETTINGS
+                ),
                 onTabSelected = {}
             )
         }
     }
 }
 
-@Preview(name = "[DesignSystem] [1] [BottomNavigationBar] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [1] [BottomNavigationBar] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun BottomNavigationBarLightPreview() {
     PulseTheme(darkTheme = false) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             BottomNavigationBar(
                 selectedTab = MarketTabId.HOME,
-                tabOrder = listOf(MarketTabId.HOME, MarketTabId.CONVERTER, MarketTabId.FAVORITES, MarketTabId.NEWS, MarketTabId.SETTINGS),
+                tabOrder = listOf(
+                    MarketTabId.HOME,
+                    MarketTabId.CONVERTER,
+                    MarketTabId.FAVORITES,
+                    MarketTabId.NEWS,
+                    MarketTabId.SETTINGS
+                ),
                 onTabSelected = {}
             )
         }

@@ -9,7 +9,6 @@ import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.datetime.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,7 +18,6 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
 
 @Serializable
 data class RemoteSymbolDto(
@@ -91,11 +89,13 @@ class MarketSnapshotApi(
             if (jsonElement is kotlinx.serialization.json.JsonArray) {
                 jsonElement.jsonArray.forEach { element ->
                     try {
-                        val dto = jsonParser.decodeFromJsonElement(RemoteSymbolDto.serializer(), element)
+                        val dto =
+                            jsonParser.decodeFromJsonElement(RemoteSymbolDto.serializer(), element)
                         if (dto.isActive == true && dto.name.isNotBlank()) {
                             result.add(dto)
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
             }
             result
@@ -120,7 +120,8 @@ class MarketSnapshotApi(
                         if (!name.isNullOrBlank() && isActive) {
                             symbols.add(name)
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
             }
             symbols
@@ -147,15 +148,19 @@ class MarketSnapshotApi(
                         try {
                             val tick = jsonParser.decodeFromJsonElement(TickDto.serializer(), value)
                             result.add(tick)
-                        } catch (_: Exception) {}
+                        } catch (_: Exception) {
+                        }
                     }
                 }
+
                 jsonElement is kotlinx.serialization.json.JsonArray -> {
                     jsonElement.jsonArray.forEach { element ->
                         try {
-                            val tick = jsonParser.decodeFromJsonElement(TickDto.serializer(), element)
+                            val tick =
+                                jsonParser.decodeFromJsonElement(TickDto.serializer(), element)
                             result.add(tick)
-                        } catch (_: Exception) {}
+                        } catch (_: Exception) {
+                        }
                     }
                 }
             }
@@ -165,7 +170,11 @@ class MarketSnapshotApi(
         }
     }
 
-    suspend fun fetchOhlcData(symbol: String, interval: String = "1h", limit: Int = 100): List<OhlcCandleDto> {
+    suspend fun fetchOhlcData(
+        symbol: String,
+        interval: String = "1h",
+        limit: Int = 100
+    ): List<OhlcCandleDto> {
         return try {
             val cleanSymbol = symbol.replace("/", "").replace(" ", "").trim()
             val responseText = client.get("https://biquote.io/api/$cleanSymbol/ohlc") {
@@ -180,13 +189,15 @@ class MarketSnapshotApi(
                 jsonElement is JsonObject -> jsonElement["bars"] as? kotlinx.serialization.json.JsonArray
                     ?: jsonElement["data"] as? kotlinx.serialization.json.JsonArray
                     ?: jsonElement["candles"] as? kotlinx.serialization.json.JsonArray
+
                 jsonElement is kotlinx.serialization.json.JsonArray -> jsonElement
                 else -> null
             }
 
             barsArray?.forEach { element ->
                 try {
-                    val candle = jsonParser.decodeFromJsonElement(OhlcCandleDto.serializer(), element)
+                    val candle =
+                        jsonParser.decodeFromJsonElement(OhlcCandleDto.serializer(), element)
                     result.add(candle)
                 } catch (_: Exception) {
                     try {
@@ -208,7 +219,8 @@ class MarketSnapshotApi(
                         if (close > 0 || open > 0) {
                             result.add(OhlcCandleDto(openTimeStr, open, high, low, close, volume))
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
             }
             result
@@ -217,7 +229,10 @@ class MarketSnapshotApi(
         }
     }
 
-    suspend fun fetchMarketNews(symbol: String = "", language: String = "tr"): List<MarketNewsItemDto> {
+    suspend fun fetchMarketNews(
+        symbol: String = "",
+        language: String = "tr"
+    ): List<MarketNewsItemDto> {
         return try {
             val responseText = client.get("https://biquote.io/api/news/market") {
                 if (symbol.isNotBlank()) parameter("symbol", symbol)
@@ -231,11 +246,15 @@ class MarketSnapshotApi(
             if (jsonElement is kotlinx.serialization.json.JsonArray) {
                 jsonElement.jsonArray.forEach { element ->
                     try {
-                        val item = jsonParser.decodeFromJsonElement(MarketNewsItemDto.serializer(), element)
+                        val item = jsonParser.decodeFromJsonElement(
+                            MarketNewsItemDto.serializer(),
+                            element
+                        )
                         if (!item.title.isNullOrBlank()) {
                             result.add(item)
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
             }
             result
@@ -252,11 +271,13 @@ class MarketSnapshotApi(
             if (jsonElement is kotlinx.serialization.json.JsonArray) {
                 jsonElement.jsonArray.forEach { element ->
                     try {
-                        val event = jsonParser.decodeFromJsonElement(CalendarEventDto.serializer(), element)
+                        val event =
+                            jsonParser.decodeFromJsonElement(CalendarEventDto.serializer(), element)
                         if (!event.name.isNullOrBlank()) {
                             result.add(event)
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
             }
             result

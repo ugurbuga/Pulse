@@ -2,11 +2,49 @@ package com.ugurbuga.pulse.core.designsystem.util
 
 import androidx.compose.runtime.Composable
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
-import com.ugurbuga.pulse.core.designsystem.generated.resources.*
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_commodity
+import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_crypto
+import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_forex
+import com.ugurbuga.pulse.core.designsystem.generated.resources.cat_index
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_ada
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_aed
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_aud
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_avax
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_bist100
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_bnb
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_brent
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_btc
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_cad
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_chf
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_copper
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_doge
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_dot
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_eth
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_eur
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_gbp
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_ger40
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_jpy
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_link
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_ltc
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_nas100
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_natgas
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_nzd
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_rub
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_sar
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_sol
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_spx500
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_try
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_usd
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_wti
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_xag
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_xau
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_xpd
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_xpt
+import com.ugurbuga.pulse.core.designsystem.generated.resources.curr_xrp
 import com.ugurbuga.pulse.core.domain.model.CurrencyUnit
 import com.ugurbuga.pulse.core.domain.model.MarketCategory
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 fun CurrencyUnit.toNameResource(): StringResource {
     return when (this) {

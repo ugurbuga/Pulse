@@ -33,9 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.component.PriceCard
 import com.ugurbuga.pulse.core.designsystem.component.PulseHeader
@@ -114,8 +114,10 @@ fun MarketOverviewScreen(
                 ) {
                     categoryItems.forEach { (category, icon) ->
                         val isSelected = category == state.selectedCategory
-                        val containerBg = if (isSelected) PulseColors.colors.primary else PulseColors.colors.surfaceSecondary
-                        val contentColor = if (isSelected) Color.White else PulseColors.colors.textSecondary
+                        val containerBg =
+                            if (isSelected) PulseColors.colors.primary else PulseColors.colors.surfaceSecondary
+                        val contentColor =
+                            if (isSelected) Color.White else PulseColors.colors.textSecondary
 
                         Row(
                             modifier = Modifier
@@ -219,7 +221,11 @@ fun MarketOverviewScreen(
     }
 }
 
-@Preview(name = "[Market] [1] [MarketOverviewScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[Market] [1] [MarketOverviewScreen] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun MarketOverviewRouteDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -234,7 +240,11 @@ fun MarketOverviewRouteDarkPreview() {
     }
 }
 
-@Preview(name = "[Market] [1] [MarketOverviewScreen] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[Market] [1] [MarketOverviewScreen] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun MarketOverviewRouteLightPreview() {
     PulseTheme(darkTheme = false) {

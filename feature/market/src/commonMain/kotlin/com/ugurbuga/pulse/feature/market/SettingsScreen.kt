@@ -4,10 +4,20 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
@@ -18,13 +28,30 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Newspaper
-import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsSystemDaydream
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,10 +63,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.tooling.preview.Preview
-import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.dev_tools_title
@@ -52,10 +78,10 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.previo_subtitle
 import com.ugurbuga.pulse.core.designsystem.generated.resources.previo_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.reset_defaults
 import com.ugurbuga.pulse.core.designsystem.generated.resources.settings_title
-import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_news
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_converter
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_favorites
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_home
+import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_news
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_order_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_settings
 import com.ugurbuga.pulse.core.designsystem.generated.resources.theme_auto
@@ -65,12 +91,12 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.theme_light
 import com.ugurbuga.pulse.core.designsystem.generated.resources.theme_night
 import com.ugurbuga.pulse.core.designsystem.generated.resources.theme_section
 import com.ugurbuga.pulse.core.designsystem.generated.resources.theme_system
-import org.jetbrains.compose.resources.stringResource
+import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
+import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.MarketTabId
 import com.ugurbuga.pulse.core.domain.model.ThemeOption
 import com.ugurbuga.pulse.core.domain.model.UserSettings
-import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
-import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,247 +152,253 @@ fun SettingsScreen(
             containerColor = Color.Transparent,
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(scrollState)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            // 1. Theme Selection Section
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(Res.string.theme_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = themeColors.textPrimary
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CenteredOptionCard(
-                        icon = Icons.Filled.SettingsSystemDaydream,
-                        title = stringResource(Res.string.theme_system),
-                        subtitle = stringResource(Res.string.theme_auto),
-                        isSelected = userSettings.themeOption == ThemeOption.SYSTEM,
-                        onClick = { onThemeSelect(ThemeOption.SYSTEM) },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    CenteredOptionCard(
-                        icon = Icons.Filled.LightMode,
-                        title = stringResource(Res.string.theme_light),
-                        subtitle = stringResource(Res.string.theme_day),
-                        isSelected = userSettings.themeOption == ThemeOption.LIGHT,
-                        onClick = { onThemeSelect(ThemeOption.LIGHT) },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    CenteredOptionCard(
-                        icon = Icons.Filled.DarkMode,
-                        title = stringResource(Res.string.theme_dark),
-                        subtitle = stringResource(Res.string.theme_night),
-                        isSelected = userSettings.themeOption == ThemeOption.DARK,
-                        onClick = { onThemeSelect(ThemeOption.DARK) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            // 2. Tab Order & Initial Tab Section
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(scrollState)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                // 1. Theme Selection Section
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = stringResource(Res.string.tab_order_title),
+                        text = stringResource(Res.string.theme_section),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = themeColors.textPrimary
                     )
-                    Text(
-                        text = stringResource(Res.string.initial_tab),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = themeColors.textSecondary
-                    )
-                }
 
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    color = themeColors.surface,
-                    border = BorderStroke(0.5.dp, themeColors.border),
-                    shadowElevation = 1.dp
-                ) {
-                    ReorderableTabList(
-                        tabOrder = userSettings.tabOrder,
-                        initialTab = userSettings.initialTab,
-                        draggingTabId = draggingTabId,
-                        onDragStart = { tabId -> draggingTabId = tabId },
-                        onDragEnd = { draggingTabId = null },
-                        onReorderTabs = onReorderTabs,
-                        onInitialTabSelect = onInitialTabSelect
-                    )
-                }
-            }
-
-            // 3. Developer / Previo & Inspecto Tools Section
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(Res.string.dev_tools_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = themeColors.textPrimary
-                )
-
-                // Inspecto Network Inspector Card
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenNetworkInspector),
-                    shape = RoundedCornerShape(8.dp),
-                    color = themeColors.surface,
-                    border = BorderStroke(0.5.dp, themeColors.border),
-                    shadowElevation = 1.dp
-                ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        CenteredOptionCard(
+                            icon = Icons.Filled.SettingsSystemDaydream,
+                            title = stringResource(Res.string.theme_system),
+                            subtitle = stringResource(Res.string.theme_auto),
+                            isSelected = userSettings.themeOption == ThemeOption.SYSTEM,
+                            onClick = { onThemeSelect(ThemeOption.SYSTEM) },
                             modifier = Modifier.weight(1f)
-                        ) {
-                            Surface(
-                                color = themeColors.primary.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                    Icon(
-                                        imageVector = Icons.Filled.BugReport,
-                                        contentDescription = stringResource(Res.string.inspecto_title),
-                                        tint = themeColors.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
+                        )
 
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(Res.string.inspecto_title),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = themeColors.textPrimary
-                                )
-                                Text(
-                                    text = stringResource(Res.string.inspecto_subtitle),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = themeColors.textSecondary
-                                )
-                            }
-                        }
+                        CenteredOptionCard(
+                            icon = Icons.Filled.LightMode,
+                            title = stringResource(Res.string.theme_light),
+                            subtitle = stringResource(Res.string.theme_day),
+                            isSelected = userSettings.themeOption == ThemeOption.LIGHT,
+                            onClick = { onThemeSelect(ThemeOption.LIGHT) },
+                            modifier = Modifier.weight(1f)
+                        )
 
-                        Button(
-                            onClick = onOpenNetworkInspector,
-                            shape = RoundedCornerShape(6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = themeColors.primary
-                            ),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.open_btn),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        CenteredOptionCard(
+                            icon = Icons.Filled.DarkMode,
+                            title = stringResource(Res.string.theme_dark),
+                            subtitle = stringResource(Res.string.theme_night),
+                            isSelected = userSettings.themeOption == ThemeOption.DARK,
+                            onClick = { onThemeSelect(ThemeOption.DARK) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
 
-                // Previo Component Catalog Card
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenPrevioCatalog),
-                    shape = RoundedCornerShape(8.dp),
-                    color = themeColors.surface,
-                    border = BorderStroke(0.5.dp, themeColors.border),
-                    shadowElevation = 1.dp
-                ) {
+                // 2. Tab Order & Initial Tab Section
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.tab_order_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = themeColors.textPrimary
+                        )
+                        Text(
+                            text = stringResource(Res.string.initial_tab),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = themeColors.textSecondary
+                        )
+                    }
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        color = themeColors.surface,
+                        border = BorderStroke(0.5.dp, themeColors.border),
+                        shadowElevation = 1.dp
+                    ) {
+                        ReorderableTabList(
+                            tabOrder = userSettings.tabOrder,
+                            initialTab = userSettings.initialTab,
+                            draggingTabId = draggingTabId,
+                            onDragStart = { tabId -> draggingTabId = tabId },
+                            onDragEnd = { draggingTabId = null },
+                            onReorderTabs = onReorderTabs,
+                            onInitialTabSelect = onInitialTabSelect
+                        )
+                    }
+                }
+
+                // 3. Developer / Previo & Inspecto Tools Section
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(Res.string.dev_tools_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textPrimary
+                    )
+
+                    // Inspecto Network Inspector Card
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .clickable(onClick = onOpenNetworkInspector),
+                        shape = RoundedCornerShape(8.dp),
+                        color = themeColors.surface,
+                        border = BorderStroke(0.5.dp, themeColors.border),
+                        shadowElevation = 1.dp
                     ) {
                         Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Surface(
-                                color = themeColors.secondary.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.size(36.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                    Icon(
-                                        imageVector = Icons.Filled.GridView,
-                                        contentDescription = stringResource(Res.string.previo_title),
-                                        tint = themeColors.secondary,
-                                        modifier = Modifier.size(20.dp)
+                                Surface(
+                                    color = themeColors.primary.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxSize()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.BugReport,
+                                            contentDescription = stringResource(Res.string.inspecto_title),
+                                            tint = themeColors.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(Res.string.inspecto_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = themeColors.textPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(Res.string.inspecto_subtitle),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = themeColors.textSecondary
                                     )
                                 }
                             }
 
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Button(
+                                onClick = onOpenNetworkInspector,
+                                shape = RoundedCornerShape(6.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = themeColors.primary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
                                 Text(
-                                    text = stringResource(Res.string.previo_title),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = themeColors.textPrimary
-                                )
-                                Text(
-                                    text = stringResource(Res.string.previo_subtitle),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = themeColors.textSecondary
+                                    text = stringResource(Res.string.open_btn),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
+                    }
 
-                        Button(
-                            onClick = onOpenPrevioCatalog,
-                            shape = RoundedCornerShape(6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = themeColors.secondary
-                            ),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    // Previo Component Catalog Card
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenPrevioCatalog),
+                        shape = RoundedCornerShape(8.dp),
+                        color = themeColors.surface,
+                        border = BorderStroke(0.5.dp, themeColors.border),
+                        shadowElevation = 1.dp
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
-                                text = stringResource(Res.string.open_catalog_btn),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = themeColors.background
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Surface(
+                                    color = themeColors.secondary.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(6.dp),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxSize()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.GridView,
+                                            contentDescription = stringResource(Res.string.previo_title),
+                                            tint = themeColors.secondary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(Res.string.previo_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = themeColors.textPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(Res.string.previo_subtitle),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = themeColors.textSecondary
+                                    )
+                                }
+                            }
+
+                            Button(
+                                onClick = onOpenPrevioCatalog,
+                                shape = RoundedCornerShape(6.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = themeColors.secondary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.open_catalog_btn),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = themeColors.background
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
-}
 }
 
 @Composable
@@ -568,7 +600,11 @@ fun ReorderableTabCard(
     val themeColors = PulseColors.colors
     val tabInfo: Pair<ImageVector, String> = when (tabId) {
         MarketTabId.HOME -> Pair(Icons.Filled.Home, stringResource(Res.string.tab_home))
-        MarketTabId.CONVERTER -> Pair(Icons.Filled.CurrencyExchange, stringResource(Res.string.tab_converter))
+        MarketTabId.CONVERTER -> Pair(
+            Icons.Filled.CurrencyExchange,
+            stringResource(Res.string.tab_converter)
+        )
+
         MarketTabId.FAVORITES -> Pair(Icons.Filled.Star, stringResource(Res.string.tab_favorites))
         MarketTabId.NEWS -> Pair(Icons.Filled.Newspaper, stringResource(Res.string.tab_news))
         MarketTabId.SETTINGS -> Pair(Icons.Filled.Settings, stringResource(Res.string.tab_settings))
@@ -576,8 +612,12 @@ fun ReorderableTabCard(
     val icon = tabInfo.first
     val label = tabInfo.second
 
-    val cardColor = if (isBeingDragged) themeColors.primary.copy(alpha = 0.2f) else themeColors.surfaceSecondary
-    val borderColor = if (isBeingDragged) themeColors.primary else if (isInitialTab) themeColors.primary.copy(alpha = 0.5f) else themeColors.border
+    val cardColor =
+        if (isBeingDragged) themeColors.primary.copy(alpha = 0.2f) else themeColors.surfaceSecondary
+    val borderColor =
+        if (isBeingDragged) themeColors.primary else if (isInitialTab) themeColors.primary.copy(
+            alpha = 0.5f
+        ) else themeColors.border
 
     Surface(
         color = cardColor,
@@ -658,7 +698,9 @@ fun ReorderableTabCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = "Açılış Sekmesi Yap",
-                        tint = if (isInitialTab) themeColors.background else themeColors.textSecondary.copy(alpha = 0.4f),
+                        tint = if (isInitialTab) themeColors.background else themeColors.textSecondary.copy(
+                            alpha = 0.4f
+                        ),
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -667,7 +709,11 @@ fun ReorderableTabCard(
     }
 }
 
-@Preview(name = "[Market] [6] [SettingsScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[Market] [6] [SettingsScreen] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun SettingsScreenDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -681,7 +727,11 @@ fun SettingsScreenDarkPreview() {
     }
 }
 
-@Preview(name = "[Market] [6] [SettingsScreen] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[Market] [6] [SettingsScreen] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun SettingsScreenLightPreview() {
     PulseTheme(darkTheme = false) {

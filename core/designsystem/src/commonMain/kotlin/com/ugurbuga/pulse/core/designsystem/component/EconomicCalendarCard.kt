@@ -17,15 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.economic_calendar
 import com.ugurbuga.pulse.core.designsystem.generated.resources.today
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
+import org.jetbrains.compose.resources.stringResource
 
 data class EconomicEvent(
     val time: String,
@@ -140,7 +140,11 @@ fun EconomicCalendarCard(
     }
 }
 
-@Preview(name = "[DesignSystem] [3] [EconomicCalendarCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [3] [EconomicCalendarCard] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun EconomicCalendarCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -150,7 +154,11 @@ fun EconomicCalendarCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [3] [EconomicCalendarCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [3] [EconomicCalendarCard] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun EconomicCalendarCardLightPreview() {
     PulseTheme(darkTheme = false) {

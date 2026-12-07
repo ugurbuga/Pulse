@@ -28,9 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 
@@ -138,7 +138,12 @@ fun PulseLoading(
                     drawPath(
                         path = wavePath,
                         brush = Brush.horizontalGradient(
-                            colors = listOf(Color.Transparent, primaryWave, secondaryWave, Color.Transparent),
+                            colors = listOf(
+                                Color.Transparent,
+                                primaryWave,
+                                secondaryWave,
+                                Color.Transparent
+                            ),
                             startX = activeLeft,
                             endX = activeRight
                         ),
@@ -160,7 +165,11 @@ fun PulseLoading(
     }
 }
 
-@Preview(name = "[DesignSystem] [14] [PulseLoading] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [14] [PulseLoading] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun PulseLoadingFullScreenPreview() {
     PulseTheme(darkTheme = true) {
@@ -173,7 +182,11 @@ fun PulseLoadingFullScreenPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [14] [PulseLoading] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [14] [PulseLoading] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun PulseLoadingLightPreview() {
     PulseTheme(darkTheme = false) {

@@ -16,16 +16,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.high_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.low_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.price_range_title
-import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
-import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HighLowRangeBar(
@@ -46,7 +46,12 @@ fun HighLowRangeBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${stringResource(Res.string.low_label)}${formatPrice(lowPrice, decimalDigits)}",
+                text = "${stringResource(Res.string.low_label)}${
+                    formatPrice(
+                        lowPrice,
+                        decimalDigits
+                    )
+                }",
                 fontSize = 11.sp,
                 color = themeColors.negative,
                 fontWeight = FontWeight.SemiBold
@@ -57,7 +62,12 @@ fun HighLowRangeBar(
                 color = themeColors.textSecondary
             )
             Text(
-                text = "${stringResource(Res.string.high_label)}${formatPrice(highPrice, decimalDigits)}",
+                text = "${stringResource(Res.string.high_label)}${
+                    formatPrice(
+                        highPrice,
+                        decimalDigits
+                    )
+                }",
                 fontSize = 11.sp,
                 color = themeColors.positive,
                 fontWeight = FontWeight.SemiBold
@@ -84,7 +94,11 @@ fun HighLowRangeBar(
     }
 }
 
-@Preview(name = "[DesignSystem] [5] [HighLowRangeBar] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(
+    name = "[DesignSystem] [5] [HighLowRangeBar] [Dark]",
+    showBackground = true,
+    backgroundColor = 0xFF171A18
+)
 @Composable
 fun HighLowRangeBarDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -99,7 +113,11 @@ fun HighLowRangeBarDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [5] [HighLowRangeBar] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(
+    name = "[DesignSystem] [5] [HighLowRangeBar] [Light]",
+    showBackground = true,
+    backgroundColor = 0xFFF6F7F4
+)
 @Composable
 fun HighLowRangeBarLightPreview() {
     PulseTheme(darkTheme = false) {
