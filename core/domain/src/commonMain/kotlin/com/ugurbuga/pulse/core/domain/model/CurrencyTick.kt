@@ -1,7 +1,7 @@
 package com.ugurbuga.pulse.core.domain.model
 
 data class CurrencyTick(
-    val symbol: MarketSymbol,
+    val symbol: String,
     val bid: Double,
     val ask: Double,
     val mid: Double = (bid + ask) / 2.0,

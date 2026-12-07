@@ -10,21 +10,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -33,39 +35,35 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ugurbuga.pulse.core.data.remote.MarketSnapshotApi
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
-import com.ugurbuga.pulse.core.designsystem.generated.resources.chart_type_candle
-import com.ugurbuga.pulse.core.designsystem.generated.resources.chart_type_line
-import com.ugurbuga.pulse.core.designsystem.generated.resources.selected_label
 import com.ugurbuga.pulse.core.designsystem.generated.resources.status_live
 import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class ChartTimeframe(val pointCount: Int) {
-    LIVE(50),
-    DAY_1(24),
-    WEEK_1(28),
-    MONTH_1(30),
-    YEAR_1(52)
+enum class ChartTimeframe(val pointCount: Int, val interval: String, val label: String) {
+    LIVE(50, "1m", "Canlı"),
+    DAY_1(48, "30m", "1G"),
+    WEEK_1(42, "1h", "1H"),
+    MONTH_1(30, "4h", "1A"),
+    YEAR_1(365, "1d", "1Y")
 }
 
 @Composable
 fun ChartTimeframe.rememberLabel(): String {
-    return when (this) {
-        ChartTimeframe.LIVE -> stringResource(Res.string.status_live)
-        ChartTimeframe.DAY_1 -> "1D"
-        ChartTimeframe.WEEK_1 -> "1W"
-        ChartTimeframe.MONTH_1 -> "1M"
-        ChartTimeframe.YEAR_1 -> "1Y"
-    }
+    return this.label
 }
 
 enum class ChartType {
@@ -75,40 +73,116 @@ enum class ChartType {
 
 @Composable
 fun HistoricalChartCanvas(
-    symbol: MarketSymbol,
+    symbol: String,
     currentPrice: Double?,
     liveHistory: List<TickHistoryPoint>,
+    dayDiffPercent: Double? = null,
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
     var selectedTimeframe by remember { mutableStateOf(ChartTimeframe.LIVE) }
     var selectedChartType by remember { mutableStateOf(ChartType.LINE) }
-    var selectedPointIndex by remember { mutableStateOf<Int?>(null) }
 
-    val basePrice = currentPrice ?: 34.85
-    val chartDataPoints = remember(liveHistory, selectedTimeframe, basePrice) {
-        val rawPoints = if (liveHistory.isNotEmpty()) {
-            liveHistory.map { it.price }
-        } else {
-            val count = selectedTimeframe.pointCount
-            val step = basePrice * 0.002
-            List(count) { i ->
-                basePrice + (kotlin.math.sin(i * 0.3) * step * 2) + ((i - count / 2) * step * 0.1)
+    var ohlcHistory by remember { mutableStateOf<List<TickHistoryPoint>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(false) }
+    var touchedIndex by remember { mutableStateOf<Int?>(null) }
+    val snapshotApi = remember { MarketSnapshotApi() }
+
+    LaunchedEffect(symbol, selectedTimeframe) {
+        touchedIndex = null
+        isLoading = true
+        withContext(Dispatchers.Default) {
+            val interval = if (selectedTimeframe == ChartTimeframe.LIVE) "1m" else selectedTimeframe.interval
+            val fetched = snapshotApi.fetchOhlcData(symbol, interval = interval, limit = selectedTimeframe.pointCount)
+            if (fetched.isNotEmpty()) {
+                ohlcHistory = fetched.mapNotNull { candle ->
+                    val price = listOfNotNull(candle.close, candle.open, candle.high, candle.low).firstOrNull { it > 0.0 }
+                    val timeStr = candle.openTime ?: ""
+                    val time = runCatching {
+                        if (timeStr.isBlank()) {
+                            kotlin.time.Clock.System.now().toEpochMilliseconds()
+                        } else {
+                            val num = timeStr.toLongOrNull()
+                            if (num != null && num > 0L) {
+                                if (num < 100000000000L) num * 1000L else num
+                            } else {
+                                Instant.parse(timeStr).toEpochMilliseconds()
+                            }
+                        }
+                    }.getOrElse { kotlin.time.Clock.System.now().toEpochMilliseconds() }
+
+                    if (price != null && price > 0) {
+                        TickHistoryPoint(time, price)
+                    } else null
+                }.sortedBy { it.timestamp }
+            } else {
+                ohlcHistory = emptyList()
             }
-        }
-        rawPoints.mapIndexed { index, price ->
-            val timestamp = 1700000000000L + (index * 60000L)
-            TickHistoryPoint(timestamp, price)
+            isLoading = false
         }
     }
 
-    val prices = chartDataPoints.map { it.price }
-    val minPrice = prices.minOrNull() ?: (basePrice * 0.99)
-    val maxPrice = prices.maxOrNull() ?: (basePrice * 1.01)
+    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("XAG") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
+
+    val history = remember(liveHistory, ohlcHistory, selectedTimeframe) {
+        val raw = if (selectedTimeframe == ChartTimeframe.LIVE) {
+            if (liveHistory.isNotEmpty()) {
+                liveHistory.takeLast(selectedTimeframe.pointCount)
+            } else if (ohlcHistory.isNotEmpty()) {
+                ohlcHistory
+            } else emptyList()
+        } else {
+            if (ohlcHistory.isNotEmpty()) {
+                ohlcHistory
+            } else emptyList()
+        }
+
+        val sorted = raw.sortedBy { it.timestamp }
+
+        if (sorted.size >= 2) {
+            sorted
+        } else if (sorted.size == 1) {
+            val p = sorted.first()
+            listOf(
+                TickHistoryPoint(p.timestamp - 60000L, p.price),
+                p
+            )
+        } else {
+            val price = currentPrice ?: 0.0
+            if (price > 0.0) {
+                val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                listOf(
+                    TickHistoryPoint(now - 60000L, price),
+                    TickHistoryPoint(now, price)
+                )
+            } else emptyList()
+        }
+    }
+
+    val prices = history.map { it.price }
+    val minPrice = prices.minOrNull() ?: 0.0
+    val maxPrice = prices.maxOrNull() ?: 1.0
+    val midPrice = (minPrice + maxPrice) / 2.0
     val priceRange = (maxPrice - minPrice).coerceAtLeast(0.00001)
 
-    val isUp = prices.size < 2 || prices.last() >= prices.first()
-    val trendColor = if (isUp) themeColors.positive else themeColors.negative
+    val latestPrice = currentPrice ?: prices.lastOrNull() ?: 0.0
+    val firstPrice = prices.firstOrNull() ?: latestPrice
+
+    // Color & percent logic: LIVE uses market daily dayDiffPercent change, historical uses first vs last price in timeframe
+    val displayPercent = if (selectedTimeframe == ChartTimeframe.LIVE) {
+        dayDiffPercent ?: 0.0
+    } else {
+        val lastP = prices.lastOrNull() ?: 0.0
+        val firstP = prices.firstOrNull() ?: 0.0
+        if (firstP > 0.0) ((lastP - firstP) / firstP) * 100.0 else 0.0
+    }
+
+    val isPositive = displayPercent >= 0.0
+    val lineColor = if (isPositive) themeColors.positive else themeColors.negative
+
+    val startTime = history.firstOrNull()?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
+    val midTime = history.getOrNull(history.size / 2)?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
+    val endTime = history.lastOrNull()?.timestamp?.let { formatExactTimestamp(it) } ?: "—"
 
     Box(
         modifier = modifier
@@ -119,124 +193,138 @@ fun HistoricalChartCanvas(
             .padding(16.dp)
     ) {
         Column {
-            // Top Controls: Timeframe & Chart Type Selectors
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Timeframe Chips
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ChartTimeframe.entries.forEach { tf ->
-                        val isSelected = tf == selectedTimeframe
-                        val tfLabel = tf.rememberLabel()
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSelected) themeColors.primary else themeColors.surfaceSecondary)
-                                .clickable {
-                                    selectedTimeframe = tf
-                                    selectedPointIndex = null
-                                }
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = tfLabel,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color.White else themeColors.textSecondary
-                            )
-                        }
+                Column {
+                    Text(
+                        text = symbol.replace("/", " / "),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = themeColors.textPrimary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = formatPrice(latestPrice, decimals),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black,
+                            color = themeColors.textPrimary
+                        )
+                        Text(
+                            text = formatPercent(displayPercent),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = lineColor
+                        )
                     }
                 }
 
-                // Chart Type Switcher
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val lineText = stringResource(Res.string.chart_type_line)
-                    val candleText = stringResource(Res.string.chart_type_candle)
-                    val types = listOf(ChartType.LINE to lineText, ChartType.CANDLESTICK to candleText)
-                    types.forEach { (type, label) ->
-                        val isSelected = type == selectedChartType
+                // Line / Candlestick Toggle
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(themeColors.surfaceSecondary)
+                        .padding(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    ChartType.entries.forEach { type ->
+                        val isSelected = selectedChartType == type
+                        val bg = if (isSelected) themeColors.primary else Color.Transparent
+                        val fg = if (isSelected) themeColors.background else themeColors.textSecondary
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSelected) themeColors.secondary else themeColors.surfaceSecondary)
+                                .background(bg)
                                 .clickable { selectedChartType = type }
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = label,
-                                fontSize = 11.sp,
+                                text = if (type == ChartType.LINE) "Line" else "Candle",
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) themeColors.background else themeColors.textSecondary
+                                color = fg
                             )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Selected point readout overlay
-            val inspectPoint = selectedPointIndex?.let { idx -> chartDataPoints.getOrNull(idx) }
-            val selectedLabelStr = stringResource(Res.string.selected_label)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (inspectPoint != null) "$selectedLabelStr${formatPrice(inspectPoint.price, symbol.decimalDigits)}"
-                    else "Anlık Fiyat: ${formatPrice(basePrice, symbol.decimalDigits)}",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (inspectPoint != null) themeColors.primary else themeColors.textPrimary
-                )
-                Text(
-                    text = if (inspectPoint != null) formatChartTime(inspectPoint.timestamp)
-                    else "Aralık: ${formatPrice(minPrice, symbol.decimalDigits)} - ${formatPrice(maxPrice, symbol.decimalDigits)}",
-                    fontSize = 11.sp,
-                    color = themeColors.textSecondary
-                )
-            }
-
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Interactive Canvas
+            // Tooltip banner (always present in layout with alpha(0f) when not touched to prevent chart jumping)
+            val isTouched = touchedIndex != null && touchedIndex!! < history.size
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (isTouched) themeColors.surfaceSecondary else Color.Transparent)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
-                Canvas(
+                val pt = if (isTouched) history[touchedIndex!!] else TickHistoryPoint(0L, 0.0)
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp)
-                        .pointerInput(chartDataPoints) {
-                            detectTapGestures { offset ->
-                                if (chartDataPoints.isNotEmpty() && size.width > 0) {
-                                    val idx = ((offset.x / size.width) * (chartDataPoints.size - 1))
-                                        .roundToInt()
-                                        .coerceIn(0, chartDataPoints.size - 1)
-                                    selectedPointIndex = idx
+                        .alpha(if (isTouched) 1f else 0f),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Tarih: ${formatExactTimestamp(pt.timestamp)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = themeColors.textPrimary)
+                    Text(text = "Kur: ${formatPrice(pt.price, decimals)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = themeColors.primary)
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Chart Layout with Left Y-Axis Price Column
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Left Y-Axis Price Column
+                Column(
+                    modifier = Modifier.height(170.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(text = formatPrice(maxPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
+                    Text(text = formatPrice(midPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
+                    Text(text = formatPrice(minPrice, decimals), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = themeColors.textSecondary)
+                }
+
+                // Chart Canvas Container with Touch Interaction
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(170.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(prices) {
+                                detectTapGestures { offset ->
+                                    val width = size.width
+                                    val stepX = if (prices.size > 1) width / (prices.size - 1) else width
+                                    if (stepX > 0) {
+                                        val idx = (offset.x / stepX).roundToInt().coerceIn(0, prices.size - 1)
+                                        touchedIndex = idx
+                                    }
                                 }
                             }
-                        }
-                ) {
-                    val width = size.width
-                    val height = size.height
+                    ) {
+                        val width = size.width
+                        val height = size.height
+                        val stepX = if (prices.size > 1) width / (prices.size - 1) else width
 
-                    if (chartDataPoints.isNotEmpty()) {
-                        val stepX = width / max(1, chartDataPoints.size - 1)
+                        val points = prices.mapIndexed { index, price ->
+                            val normalizedY = ((price - minPrice) / priceRange).toFloat()
+                            Offset(index * stepX, height - (normalizedY * (height - 16.dp.toPx()) + 8.dp.toPx()))
+                        }
 
                         if (selectedChartType == ChartType.LINE) {
-                            val points = chartDataPoints.mapIndexed { index, point ->
-                                val normY = ((point.price - minPrice) / priceRange).toFloat()
-                                Offset(index * stepX, height - (normY * (height - 12.dp.toPx()) + 6.dp.toPx()))
-                            }
-
                             val path = Path().apply {
                                 points.forEachIndexed { i, p ->
                                     if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
@@ -253,58 +341,126 @@ fun HistoricalChartCanvas(
                             drawPath(
                                 path = fillPath,
                                 brush = Brush.verticalGradient(
-                                    colors = listOf(trendColor.copy(alpha = 0.35f), Color.Transparent)
+                                    colors = listOf(lineColor.copy(alpha = 0.35f), Color.Transparent)
                                 )
                             )
                             drawPath(
                                 path = path,
-                                color = trendColor,
-                                style = Stroke(width = 3.dp.toPx())
+                                color = lineColor,
+                                style = Stroke(width = 2.5.dp.toPx())
                             )
 
-                            // Highlight selected point
-                            selectedPointIndex?.let { idx ->
-                                points.getOrNull(idx)?.let { p ->
-                                    drawCircle(color = themeColors.textPrimary, radius = 6.dp.toPx(), center = p)
-                                    drawCircle(color = trendColor, radius = 3.5.dp.toPx(), center = p)
-                                }
+                            // Draw point markers for every single data point
+                            points.forEach { pt ->
+                                drawCircle(
+                                    color = lineColor,
+                                    radius = 2.5.dp.toPx(),
+                                    center = pt
+                                )
                             }
                         } else {
-                            // Candlestick rendering simulation
-                            val candleWidth = (stepX * 0.6f).coerceAtLeast(3.dp.toPx())
-                            chartDataPoints.forEachIndexed { index, point ->
-                                val open = point.price * (1.0 + (index % 3 - 1) * 0.001)
-                                val close = point.price
-                                val high = max(open, close) * 1.002
-                                val low = min(open, close) * 0.998
+                            // Candlestick rendering
+                            val candleWidth = max(2.5f, stepX * 0.6f)
+                            points.forEachIndexed { i, p ->
+                                val price = prices[i]
+                                val open = if (i > 0) prices[i - 1] else price
+                                val close = price
+                                val high = max(open, close) + (priceRange * 0.02)
+                                val low = min(open, close) - (priceRange * 0.02)
 
-                                val x = index * stepX + (stepX / 2f)
-                                val yHigh = height - (((high - minPrice) / priceRange).toFloat() * (height - 12.dp.toPx()) + 6.dp.toPx())
-                                val yLow = height - (((low - minPrice) / priceRange).toFloat() * (height - 12.dp.toPx()) + 6.dp.toPx())
-                                val yOpen = height - (((open - minPrice) / priceRange).toFloat() * (height - 12.dp.toPx()) + 6.dp.toPx())
-                                val yClose = height - (((close - minPrice) / priceRange).toFloat() * (height - 12.dp.toPx()) + 6.dp.toPx())
+                                val highY = height - (((high - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val lowY = height - (((low - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val openY = height - (((open - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
+                                val closeY = height - (((close - minPrice) / priceRange).toFloat() * (height - 16.dp.toPx()) + 8.dp.toPx())
 
                                 val candleColor = if (close >= open) themeColors.positive else themeColors.negative
 
-                                // Wick
                                 drawLine(
                                     color = candleColor,
-                                    start = Offset(x, yHigh),
-                                    end = Offset(x, yLow),
+                                    start = Offset(p.x, highY),
+                                    end = Offset(p.x, lowY),
                                     strokeWidth = 1.5.dp.toPx()
                                 )
 
-                                // Body
-                                val topBody = min(yOpen, yClose)
-                                val bottomBody = max(yOpen, yClose)
-                                val bodyHeight = (bottomBody - topBody).coerceAtLeast(2.dp.toPx())
+                                val topBody = min(openY, closeY)
+                                val bottomBody = max(openY, closeY)
+                                val bodyHeight = max(2f, abs(bottomBody - topBody))
+
                                 drawRect(
                                     color = candleColor,
-                                    topLeft = Offset(x - candleWidth / 2f, topBody),
-                                    size = Size(candleWidth, bodyHeight)
+                                    topLeft = Offset(p.x - candleWidth / 2f, topBody),
+                                    size = androidx.compose.ui.geometry.Size(candleWidth, bodyHeight)
                                 )
                             }
                         }
+
+                        // Draw Crosshair on Tapped Point
+                        if (touchedIndex != null && touchedIndex!! < points.size) {
+                            val selectedPt = points[touchedIndex!!]
+                            drawLine(
+                                color = themeColors.primary,
+                                start = Offset(selectedPt.x, 0f),
+                                end = Offset(selectedPt.x, height),
+                                strokeWidth = 1.5.dp.toPx()
+                            )
+                            drawCircle(
+                                color = themeColors.primary,
+                                radius = 4.dp.toPx(),
+                                center = selectedPt
+                            )
+                        }
+                    }
+
+                    // Currency Pulse Animated Loading Overlay
+                    if (isLoading) {
+                        PulseLoading(
+                            variant = PulseLoadingVariant.Inline
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Bottom X-Axis Time Labels Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 45.dp), // Offset by left Y-axis width
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = startTime, fontSize = 9.sp, color = themeColors.textSecondary)
+                Text(text = midTime, fontSize = 9.sp, color = themeColors.textSecondary)
+                Text(text = endTime, fontSize = 9.sp, color = themeColors.textSecondary)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Timeframe Selector Chips
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ChartTimeframe.entries.forEach { timeframe ->
+                    val isSelected = selectedTimeframe == timeframe
+                    val chipBg = if (isSelected) themeColors.primary else themeColors.surfaceSecondary
+                    val chipText = if (isSelected) themeColors.background else themeColors.textSecondary
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(chipBg)
+                            .clickable { selectedTimeframe = timeframe }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = timeframe.rememberLabel(),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = chipText
+                        )
                     }
                 }
             }
@@ -312,27 +468,27 @@ fun HistoricalChartCanvas(
     }
 }
 
-@Preview(name = "[DesignSystem] [HistoricalChartCanvas] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+fun formatExactTimestamp(timestamp: Long): String {
+    return runCatching {
+        val instant = Instant.fromEpochMilliseconds(timestamp)
+        val dateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+        val day = dateTime.day.toString().padStart(2, '0')
+        val month = dateTime.monthNumber.toString().padStart(2, '0')
+        val year = dateTime.year
+        val hour = dateTime.hour.toString().padStart(2, '0')
+        val minute = dateTime.minute.toString().padStart(2, '0')
+        val second = dateTime.second.toString().padStart(2, '0')
+        "$day.$month.$year $hour:$minute:$second"
+    }.getOrDefault("—")
+}
+
+@Preview(name = "[DesignSystem] [6] [HistoricalChartCanvas] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun HistoricalChartCanvasDarkPreview() {
     PulseTheme(darkTheme = true) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             HistoricalChartCanvas(
-                symbol = MarketSymbol.USDTRY,
-                currentPrice = 34.85,
-                liveHistory = emptyList()
-            )
-        }
-    }
-}
-
-@Preview(name = "[DesignSystem] [HistoricalChartCanvas] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
-@Composable
-fun HistoricalChartCanvasLightPreview() {
-    PulseTheme(darkTheme = false) {
-        Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
-            HistoricalChartCanvas(
-                symbol = MarketSymbol.USDTRY,
+                symbol = "USDTRY",
                 currentPrice = 34.85,
                 liveHistory = emptyList()
             )

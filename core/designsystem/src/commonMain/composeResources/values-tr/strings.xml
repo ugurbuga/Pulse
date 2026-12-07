@@ -3,7 +3,7 @@
     <string name="app_title">pulse.</string>
     <string name="app_subtitle">Canlı Piyasa ve Döviz Takibi</string>
     <string name="status_connecting">Bağlantı kuruluyor…</string>
-    <string name="status_live">Canlı akış</string>
+    <string name="status_live">CANLI</string>
     <string name="status_reconnecting">Yeniden bağlanıyor…</string>
     <string name="status_disconnected">Bağlantı kesildi</string>
     <string name="hero_eyebrow">Performans özeti</string>
@@ -46,6 +46,8 @@
 
     <!-- Converter -->
     <string name="converter_title">Döviz Çevirici</string>
+    <string name="converter_banner_note">Daha fazla birim çevirmek için Varlıklar sayfasından takip listenize ekleme yapabilirsiniz.</string>
+    <string name="add_assets_btn">Varlık Ekle</string>
     <string name="amount_label">Miktar</string>
     <string name="source_unit">Kaynak Birim</string>
     <string name="target_unit">Hedef Birim</string>
@@ -54,18 +56,23 @@
     <string name="convertible_units">Çevrilebilir Birim</string>
     <string name="swap">Değiştir</string>
 
-    <!-- Favorites -->
+    <!-- Favorites / Assets -->
     <string name="favorites_title">Favori Enstrümanlar</string>
     <string name="favorites_empty">Henüz favori enstrüman eklenmedi. Kartlar üzerindeki ⭐ simgesine dokunarak favorilerinize ekleyebilirsiniz.</string>
+    <string name="assets_title">Varlıklar</string>
+    <string name="assets_search_placeholder">Sembol veya varlık ara…</string>
+    <string name="assets_not_found">Varlık bulunamadı.</string>
+    <string name="search_icon_desc">Ara</string>
+    <string name="select_icon_desc">Seç</string>
 
     <!-- Charts -->
     <string name="charts_title">Piyasa Grafikleri</string>
 
     <!-- Navigation Tabs -->
     <string name="tab_home">Ana Sayfa</string>
-    <string name="tab_charts">Grafikler</string>
     <string name="tab_converter">Çevirici</string>
-    <string name="tab_favorites">Favoriler</string>
+    <string name="tab_favorites">Varlıklar</string>
+    <string name="tab_news">Haberler</string>
     <string name="tab_settings">Ayarlar</string>
 
     <!-- Categories -->
@@ -178,4 +185,25 @@
     <string name="live_price_format">Anlık Fiyat: %1$s</string>
     <string name="range_format">Aralık: %1$s - %2$s</string>
     <string name="precision_format">%1$d Basamak</string>
+    <string name="loading_live_data">Canlı veriler yükleniyor…</string>
+    <string name="market_news_title">Piyasa Haberleri</string>
+    <string name="loading_news">Piyasa haberleri yükleniyor…</string>
+    <string name="news_not_found">Güncel piyasa haberi bulunamadı.</string>
+    <string name="news_detail_title">Piyasa Haberi Detayı</string>
+    <string name="go_to_source">Kaynağa Git</string>
+    <string name="prev_news">← Önceki Haber</string>
+    <string name="next_news">Sonraki Haber →</string>
+    <string name="technical_analysis_title">Teknik Analiz (İndikatörler)</string>
+    <string name="trend_bullish">Yükseliş (Bullish)</string>
+    <string name="trend_bearish">Düşüş (Bearish)</string>
+    <string name="sma_20">SMA 20 (Hareketli Ort.)</string>
+    <string name="sma_50">SMA 50 (Hareketli Ort.)</string>
+    <string name="rsi_14">RSI 14 (Momentum)</string>
+    <string name="data_provider_footer">Data provided by BiQuote · MT5 Feed</string>
+    <string name="source_last_update">Source: ScoreCM.com · Son güncelleme: </string>
+    <string name="calculate_amount_label">Hesaplanacak Miktar</string>
+    <string name="y_max_format">Y Maks: %s</string>
+    <string name="points_format">%d Nokta (%s)</string>
+    <string name="x_label">X: %s</string>
+    <string name="y_min_label">Y Min: %s</string>
 </resources>

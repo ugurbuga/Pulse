@@ -1,28 +1,25 @@
 package com.ugurbuga.pulse.core.designsystem.component
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
-import com.ugurbuga.pulse.core.designsystem.generated.resources.status_connecting
-import com.ugurbuga.pulse.core.designsystem.generated.resources.status_disconnected
-import com.ugurbuga.pulse.core.designsystem.generated.resources.status_live
-import com.ugurbuga.pulse.core.designsystem.generated.resources.status_reconnecting
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
@@ -31,47 +28,65 @@ import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
 @Composable
 fun StatusBadge(
     status: ConnectionStatus,
+    onReconnect: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
-    val dotColor = when (status) {
+
+    val statusColor = when (status) {
         is ConnectionStatus.Connected -> themeColors.positive
-        is ConnectionStatus.Connecting -> themeColors.textSecondary
-        is ConnectionStatus.Reconnecting -> themeColors.primary
+        is ConnectionStatus.Connecting, is ConnectionStatus.Reconnecting -> Color(0xFFFF9800)
         is ConnectionStatus.Error -> themeColors.negative
     }
 
-    val text = when (status) {
-        is ConnectionStatus.Connected -> stringResource(Res.string.status_live)
-        is ConnectionStatus.Connecting -> stringResource(Res.string.status_connecting)
-        is ConnectionStatus.Reconnecting -> stringResource(Res.string.status_reconnecting)
-        is ConnectionStatus.Error -> status.message.ifBlank { stringResource(Res.string.status_disconnected) }
-    }
+    val infiniteTransition = rememberInfiniteTransition(label = "status_pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_alpha"
+    )
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_scale"
+    )
 
-    Row(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .size(34.dp)
+            .clip(CircleShape)
             .background(themeColors.surfaceSecondary)
-            .border(1.dp, themeColors.border, RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .border(1.dp, themeColors.border, CircleShape)
+            .clickable { onReconnect() },
+        contentAlignment = Alignment.Center
     ) {
+        // Outer Pulsing Glow Ring
         Box(
             modifier = Modifier
-                .size(7.dp)
+                .size((8 * pulseScale).dp)
                 .clip(CircleShape)
-                .background(dotColor)
+                .background(statusColor.copy(alpha = pulseAlpha))
         )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = text,
-            color = themeColors.textSecondary,
-            fontSize = 11.sp
+
+        // Inner Solid Core Dot
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(statusColor)
         )
     }
 }
 
-@Preview
+@Preview(name = "[DesignSystem] [12] [StatusBadge] [Live]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun StatusBadgeLivePreview() {
     PulseTheme(darkTheme = true) {
@@ -81,7 +96,7 @@ fun StatusBadgeLivePreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [StatusBadgeConnecting] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [12] [StatusBadge] [Connecting]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun StatusBadgeConnectingLightPreview() {
     PulseTheme(darkTheme = false) {

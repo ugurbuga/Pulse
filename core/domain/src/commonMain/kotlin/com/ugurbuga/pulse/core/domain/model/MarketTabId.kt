@@ -2,9 +2,9 @@ package com.ugurbuga.pulse.core.domain.model
 
 enum class MarketTabId {
     HOME,
-    CHARTS,
     CONVERTER,
     FAVORITES,
+    NEWS,
     SETTINGS
 }
 
@@ -19,9 +19,9 @@ data class UserSettings(
     val initialTab: MarketTabId = MarketTabId.HOME,
     val tabOrder: List<MarketTabId> = listOf(
         MarketTabId.HOME,
-        MarketTabId.CHARTS,
         MarketTabId.CONVERTER,
         MarketTabId.FAVORITES,
+        MarketTabId.NEWS,
         MarketTabId.SETTINGS
     )
 )

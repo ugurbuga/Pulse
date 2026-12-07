@@ -1,6 +1,7 @@
 package com.ugurbuga.pulse.feature.market
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -37,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.tooling.preview.Preview
+import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
+import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.generated.resources.Res
 import com.ugurbuga.pulse.core.designsystem.generated.resources.dev_tools_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.initial_tab
@@ -48,7 +52,7 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.previo_subtitle
 import com.ugurbuga.pulse.core.designsystem.generated.resources.previo_title
 import com.ugurbuga.pulse.core.designsystem.generated.resources.reset_defaults
 import com.ugurbuga.pulse.core.designsystem.generated.resources.settings_title
-import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_charts
+import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_news
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_converter
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_favorites
 import com.ugurbuga.pulse.core.designsystem.generated.resources.tab_home
@@ -84,34 +88,44 @@ fun SettingsScreen(
     var draggingTabId by remember { mutableStateOf<MarketTabId?>(null) }
     val scrollState = rememberScrollState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.settings_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = themeColors.textPrimary
-                    )
-                },
-                actions = {
-                    IconButton(onClick = onResetDefaults) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
-                            contentDescription = stringResource(Res.string.reset_defaults),
-                            tint = themeColors.textPrimary
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(themeColors.background)
+    ) {
+        HeaderBackgroundGlow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+        )
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(Res.string.settings_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = themeColors.textPrimary
                         )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    },
+                    actions = {
+                        IconButton(onClick = onResetDefaults) {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = stringResource(Res.string.reset_defaults),
+                                tint = themeColors.textPrimary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    )
                 )
-            )
-        },
-        containerColor = Color.Transparent,
-        modifier = modifier.fillMaxSize()
-    ) { innerPadding ->
+            },
+            containerColor = Color.Transparent,
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -353,6 +367,7 @@ fun SettingsScreen(
         }
     }
 }
+}
 
 @Composable
 fun CenteredOptionCard(
@@ -553,9 +568,9 @@ fun ReorderableTabCard(
     val themeColors = PulseColors.colors
     val tabInfo: Pair<ImageVector, String> = when (tabId) {
         MarketTabId.HOME -> Pair(Icons.Filled.Home, stringResource(Res.string.tab_home))
-        MarketTabId.CHARTS -> Pair(Icons.Filled.QueryStats, stringResource(Res.string.tab_charts))
         MarketTabId.CONVERTER -> Pair(Icons.Filled.CurrencyExchange, stringResource(Res.string.tab_converter))
         MarketTabId.FAVORITES -> Pair(Icons.Filled.Star, stringResource(Res.string.tab_favorites))
+        MarketTabId.NEWS -> Pair(Icons.Filled.Newspaper, stringResource(Res.string.tab_news))
         MarketTabId.SETTINGS -> Pair(Icons.Filled.Settings, stringResource(Res.string.tab_settings))
     }
     val icon = tabInfo.first
@@ -652,7 +667,7 @@ fun ReorderableTabCard(
     }
 }
 
-@Preview(name = "[Market] [SettingsScreen] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[Market] [6] [SettingsScreen] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun SettingsScreenDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -666,7 +681,7 @@ fun SettingsScreenDarkPreview() {
     }
 }
 
-@Preview(name = "[Market] [SettingsScreen] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[Market] [6] [SettingsScreen] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun SettingsScreenLightPreview() {
     PulseTheme(darkTheme = false) {

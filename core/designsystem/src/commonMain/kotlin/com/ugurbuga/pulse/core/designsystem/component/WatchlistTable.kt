@@ -30,15 +30,12 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
-import com.ugurbuga.pulse.core.designsystem.util.rememberDescription
-import com.ugurbuga.pulse.core.designsystem.util.rememberDisplayName
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 
 @Composable
 fun WatchlistTable(
-    ticks: Map<MarketSymbol, CurrencyTick>,
-    onSymbolSelected: (MarketSymbol) -> Unit = {},
+    ticks: Map<String, CurrencyTick>,
+    onSymbolSelected: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
@@ -99,23 +96,21 @@ fun WatchlistTable(
 
         HorizontalDivider(color = themeColors.border)
 
-        val symbols = MarketSymbol.defaultList
-        val availableTicks = symbols.mapNotNull { s -> ticks[s] }
+        val availableTicks = ticks.values.toList()
 
         if (availableTicks.isEmpty()) {
             BoxTextRow(text = stringResource(Res.string.waiting_live_data))
         } else {
-            symbols.forEachIndexed { index, symbol ->
-                val tick = ticks[symbol]
-                if (tick != null) {
-                    WatchlistRow(
-                        tick = tick,
-                        symbol = symbol,
-                        onClick = { onSymbolSelected(symbol) }
-                    )
-                    if (index < symbols.size - 1) {
-                        HorizontalDivider(color = themeColors.border.copy(alpha = 0.5f))
-                    }
+            availableTicks.forEachIndexed { index, tick ->
+                val decimals = if (tick.symbol.contains("JPY") || tick.symbol.contains("XAU") || tick.symbol.contains("BTC") || tick.symbol.contains("ETH")) 2 else 4
+                WatchlistRow(
+                    tick = tick,
+                    symbol = tick.symbol,
+                    decimals = decimals,
+                    onClick = { onSymbolSelected(tick.symbol) }
+                )
+                if (index < availableTicks.size - 1) {
+                    HorizontalDivider(color = themeColors.border.copy(alpha = 0.5f))
                 }
             }
         }
@@ -125,7 +120,8 @@ fun WatchlistTable(
 @Composable
 private fun WatchlistRow(
     tick: CurrencyTick,
-    symbol: MarketSymbol,
+    symbol: String,
+    decimals: Int,
     onClick: () -> Unit
 ) {
     val themeColors = PulseColors.colors
@@ -142,33 +138,33 @@ private fun WatchlistRow(
     ) {
         Column(modifier = Modifier.weight(1.5f)) {
             Text(
-                text = symbol.rememberDisplayName(),
+                text = symbol.replace("/", " / "),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = themeColors.textPrimary
             )
             Text(
-                text = symbol.rememberDescription(),
+                text = symbol,
                 fontSize = 11.sp,
                 color = themeColors.textSecondary
             )
         }
         Text(
-            text = formatPrice(tick.bid, symbol.decimalDigits),
+            text = formatPrice(tick.bid, decimals),
             fontSize = 12.sp,
             color = themeColors.textPrimary,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = formatPrice(tick.ask, symbol.decimalDigits),
+            text = formatPrice(tick.ask, decimals),
             fontSize = 12.sp,
             color = themeColors.textPrimary,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = formatPrice(tick.mid, symbol.decimalDigits),
+            text = formatPrice(tick.mid, decimals),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = themeColors.textPrimary,
@@ -205,30 +201,30 @@ private fun BoxTextRow(text: String) {
     }
 }
 
-@Preview(name = "[DesignSystem] [WatchlistTable] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [13] [WatchlistTable] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun WatchlistTableDarkPreview() {
     PulseTheme(darkTheme = true) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             WatchlistTable(
                 ticks = mapOf(
-                    MarketSymbol.USDTRY to CurrencyTick(MarketSymbol.USDTRY, 34.82, 34.88, 34.85, 0.08),
-                    MarketSymbol.EURTRY to CurrencyTick(MarketSymbol.EURTRY, 38.15, 38.25, 38.20, -0.20)
+                    "USDTRY" to CurrencyTick("USDTRY", 34.82, 34.88, 34.85, 0.08),
+                    "EURTRY" to CurrencyTick("EURTRY", 38.15, 38.25, 38.20, -0.20)
                 )
             )
         }
     }
 }
 
-@Preview(name = "[DesignSystem] [WatchlistTable] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [13] [WatchlistTable] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun WatchlistTableLightPreview() {
     PulseTheme(darkTheme = false) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             WatchlistTable(
                 ticks = mapOf(
-                    MarketSymbol.USDTRY to CurrencyTick(MarketSymbol.USDTRY, 34.82, 34.88, 34.85, 0.08),
-                    MarketSymbol.EURTRY to CurrencyTick(MarketSymbol.EURTRY, 38.15, 38.25, 38.20, -0.20)
+                    "USDTRY" to CurrencyTick("USDTRY", 34.82, 34.88, 34.85, 0.08),
+                    "EURTRY" to CurrencyTick("EURTRY", 38.15, 38.25, 38.20, -0.20)
                 )
             )
         }

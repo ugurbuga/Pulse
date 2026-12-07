@@ -48,19 +48,18 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.timestamp_label
 import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
-import com.ugurbuga.pulse.core.designsystem.util.rememberDisplayName
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
 
 @Composable
 fun SparklineChartCanvas(
-    symbol: MarketSymbol,
+    symbol: String,
     currentPrice: Double?,
     liveHistory: List<TickHistoryPoint>,
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
     var selectedPoint by remember { mutableStateOf<TickHistoryPoint?>(null) }
+    val decimals = if (symbol.contains("JPY") || symbol.contains("XAU") || symbol.contains("BTC") || symbol.contains("ETH")) 2 else 4
 
     val historyPoints = remember(liveHistory, currentPrice) {
         if (liveHistory.isNotEmpty()) {
@@ -104,7 +103,7 @@ fun SparklineChartCanvas(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = symbol.rememberDisplayName(),
+                    text = symbol.replace("/", " / "),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = themeColors.textPrimary
@@ -191,7 +190,7 @@ fun SparklineChartCanvas(
             ) {
                 Column {
                     Text(
-                        text = "${stringResource(Res.string.lowest_price_label)}${formatPrice(min, symbol.decimalDigits)}",
+                        text = "${stringResource(Res.string.lowest_price_label)}${formatPrice(min, decimals)}",
                         fontSize = 11.sp,
                         color = themeColors.textSecondary
                     )
@@ -203,7 +202,7 @@ fun SparklineChartCanvas(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "${stringResource(Res.string.highest_price_label)}${formatPrice(max, symbol.decimalDigits)}",
+                        text = "${stringResource(Res.string.highest_price_label)}${formatPrice(max, decimals)}",
                         fontSize = 11.sp,
                         color = themeColors.textSecondary
                     )
@@ -222,6 +221,7 @@ fun SparklineChartCanvas(
         ChartPointDetailDialog(
             symbol = symbol,
             point = selectedPoint!!,
+            decimals = decimals,
             onDismiss = { selectedPoint = null }
         )
     }
@@ -229,12 +229,13 @@ fun SparklineChartCanvas(
 
 @Composable
 fun ChartPointDetailDialog(
-    symbol: MarketSymbol,
+    symbol: String,
     point: TickHistoryPoint,
+    decimals: Int,
     onDismiss: () -> Unit
 ) {
     val themeColors = PulseColors.colors
-    val displayName = symbol.rememberDisplayName()
+    val displayName = symbol.replace("/", " / ")
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = themeColors.surface,
@@ -254,7 +255,7 @@ fun ChartPointDetailDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HorizontalDivider(color = themeColors.border)
-                ChartDetailRow(label = stringResource(Res.string.price_mid_label), value = formatPrice(point.price, symbol.decimalDigits))
+                ChartDetailRow(label = stringResource(Res.string.price_mid_label), value = formatPrice(point.price, decimals))
                 ChartDetailRow(label = stringResource(Res.string.timestamp_label), value = formatChartTime(point.timestamp))
                 HorizontalDivider(color = themeColors.border)
                 Text(
@@ -303,13 +304,13 @@ fun formatChartTime(timestamp: Long): String {
     return "$h:$m:$s"
 }
 
-@Preview(name = "[DesignSystem] [SparklineChartCanvas] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [11] [SparklineChartCanvas] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun SparklineChartCanvasDarkPreview() {
     PulseTheme(darkTheme = true) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             SparklineChartCanvas(
-                symbol = MarketSymbol.USDTRY,
+                symbol = "USDTRY",
                 currentPrice = 34.85,
                 liveHistory = emptyList()
             )
@@ -317,13 +318,13 @@ fun SparklineChartCanvasDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [SparklineChartCanvas] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [11] [SparklineChartCanvas] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun SparklineChartCanvasLightPreview() {
     PulseTheme(darkTheme = false) {
         Box(modifier = Modifier.background(PulseColors.colors.background).padding(16.dp)) {
             SparklineChartCanvas(
-                symbol = MarketSymbol.USDTRY,
+                symbol = "USDTRY",
                 currentPrice = 34.85,
                 liveHistory = emptyList()
             )

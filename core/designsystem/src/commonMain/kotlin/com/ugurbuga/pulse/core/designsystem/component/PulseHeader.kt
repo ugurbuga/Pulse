@@ -2,18 +2,19 @@ package com.ugurbuga.pulse.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +35,9 @@ import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
 @Composable
 fun PulseHeader(
     connectionStatus: ConnectionStatus,
-    onFavoritesClick: () -> Unit = {},
+    searchQuery: String = "",
+    onSearchQueryChange: (String) -> Unit = {},
+    onReconnect: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
@@ -41,47 +46,72 @@ fun PulseHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // /// PULSE Brand Logo with 3 Naturally Slanted Slashes
+        // 1. Left: /// PULSE Brand Logo
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             LogoSlashesCanvas()
 
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(2.dp))
 
             Text(
                 text = "PULSE",
-                fontSize = 22.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Black,
                 color = themeColors.textPrimary,
-                letterSpacing = 1.5.sp
+                letterSpacing = 1.2.sp
             )
         }
 
-        // Top-Right Actions: Star Favorites shortcut & Status Badge
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        // 2. Center: Search Field between Logo and Status Badge
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp)
+                .height(34.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(themeColors.surfaceSecondary)
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.CenterStart
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(themeColors.surfaceSecondary)
-                    .clickable { onFavoritesClick() },
-                contentAlignment = Alignment.Center
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.StarBorder,
-                    contentDescription = "Favoriler",
-                    tint = themeColors.textPrimary,
-                    modifier = Modifier.size(20.dp)
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Ara",
+                    tint = themeColors.textSecondary,
+                    modifier = Modifier.size(16.dp)
                 )
+                Box(modifier = Modifier.weight(1f)) {
+                    if (searchQuery.isEmpty()) {
+                        Text(
+                            text = "Varlık ara…",
+                            color = themeColors.textSecondary,
+                            fontSize = 12.sp,
+                            maxLines = 1
+                        )
+                    }
+                    BasicTextField(
+                        value = searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            color = themeColors.textPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        cursorBrush = SolidColor(themeColors.primary),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
-
-            StatusBadge(status = connectionStatus)
         }
+
+        // 3. Right: Live Status Badge
+        StatusBadge(status = connectionStatus, onReconnect = onReconnect)
     }
 }
 
@@ -90,9 +120,9 @@ fun LogoSlashesCanvas(
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
-    val colors = listOf(themeColors.primary, themeColors.secondary, themeColors.textPrimary)
+    val colors = listOf(themeColors.primary, themeColors.secondary)
 
-    Canvas(modifier = modifier.size(width = 24.dp, height = 20.dp)) {
+    Canvas(modifier = modifier.size(width = 8.dp, height = 20.dp)) {
         val barWidth = 4.dp.toPx()
         val gap = 3.dp.toPx()
         val slantOffset = 6.dp.toPx()
@@ -111,7 +141,7 @@ fun LogoSlashesCanvas(
     }
 }
 
-@Preview(name = "[DesignSystem] [Header] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [10] [PulseHeader] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun HeaderDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -125,7 +155,7 @@ fun HeaderDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [Header] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [10] [PulseHeader] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun HeaderLightPreview() {
     PulseTheme(darkTheme = false) {

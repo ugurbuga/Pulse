@@ -84,7 +84,7 @@ fun HighLowRangeBar(
     }
 }
 
-@Preview(name = "[DesignSystem] [HighLowRangeBar] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [5] [HighLowRangeBar] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun HighLowRangeBarDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -99,7 +99,7 @@ fun HighLowRangeBarDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [HighLowRangeBar] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [5] [HighLowRangeBar] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun HighLowRangeBarLightPreview() {
     PulseTheme(darkTheme = false) {

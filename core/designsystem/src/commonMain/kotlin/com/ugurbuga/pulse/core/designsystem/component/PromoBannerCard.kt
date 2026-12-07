@@ -91,7 +91,7 @@ fun PromoBannerCard(
     }
 }
 
-@Preview(name = "[DesignSystem] [PromoBannerCard] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [9] [PromoBannerCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun PromoBannerCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -101,7 +101,7 @@ fun PromoBannerCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [PromoBannerCard] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [9] [PromoBannerCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun PromoBannerCardLightPreview() {
     PulseTheme(darkTheme = false) {

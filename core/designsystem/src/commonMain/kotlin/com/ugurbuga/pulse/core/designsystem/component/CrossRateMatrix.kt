@@ -26,19 +26,18 @@ import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun CrossRateMatrix(
-    ticks: Map<MarketSymbol, CurrencyTick>,
+    ticks: Map<String, CurrencyTick>,
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
-    val usdTry = ticks[MarketSymbol.USDTRY]?.mid ?: 34.85
-    val eurTry = ticks[MarketSymbol.EURTRY]?.mid ?: 38.20
-    val gbpTry = ticks[MarketSymbol.GBPTRY]?.mid ?: 45.10
-    val eurUsd = ticks[MarketSymbol.EURUSD]?.mid ?: 1.0850
+    val usdTry = ticks["USDTRY"]?.mid ?: 34.85
+    val eurTry = ticks["EURTRY"]?.mid ?: 38.20
+    val gbpTry = ticks["GBPTRY"]?.mid ?: 45.10
+    val eurUsd = ticks["EURUSD"]?.mid ?: 1.0850
 
     val matrixPairs = listOf(
         Pair("EUR/USD", formatPrice(eurUsd, 4)),
@@ -115,7 +114,7 @@ fun CrossRateMatrix(
     }
 }
 
-@Preview(name = "[DesignSystem] [CrossRateMatrix] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [2] [CrossRateMatrix] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun CrossRateMatrixDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -125,7 +124,7 @@ fun CrossRateMatrixDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [CrossRateMatrix] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [2] [CrossRateMatrix] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun CrossRateMatrixLightPreview() {
     PulseTheme(darkTheme = false) {

@@ -33,15 +33,12 @@ import com.ugurbuga.pulse.core.designsystem.generated.resources.waiting_data
 import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
-import com.ugurbuga.pulse.core.designsystem.util.rememberDescription
-import com.ugurbuga.pulse.core.designsystem.util.rememberDisplayName
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 
 @Composable
 fun MarketGainersLosersCard(
-    ticks: Map<MarketSymbol, CurrencyTick>,
-    onSymbolClick: (MarketSymbol) -> Unit = {},
+    ticks: Map<String, CurrencyTick>,
+    onSymbolClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val themeColors = PulseColors.colors
@@ -118,6 +115,7 @@ fun MarketGainersLosersCard(
                 activeList.forEach { tick ->
                     val isPositive = tick.dayDiffPercent >= 0
                     val changeColor = if (isPositive) themeColors.positive else themeColors.negative
+                    val decimals = if (tick.symbol.contains("JPY") || tick.symbol.contains("XAU") || tick.symbol.contains("BTC") || tick.symbol.contains("ETH")) 2 else 4
 
                     Row(
                         modifier = Modifier
@@ -136,13 +134,13 @@ fun MarketGainersLosersCard(
                             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                             Column {
                                 Text(
-                                    text = tick.symbol.rememberDisplayName(),
+                                    text = tick.symbol,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = themeColors.textPrimary
                                 )
                                 Text(
-                                    text = tick.symbol.rememberDescription(),
+                                    text = tick.symbol,
                                     fontSize = 10.sp,
                                     color = themeColors.textSecondary
                                 )
@@ -151,7 +149,7 @@ fun MarketGainersLosersCard(
 
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = formatPrice(tick.mid, tick.symbol.decimalDigits),
+                                text = formatPrice(tick.mid, decimals),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = themeColors.textPrimary
@@ -170,7 +168,7 @@ fun MarketGainersLosersCard(
     }
 }
 
-@Preview(name = "[DesignSystem] [MarketGainersLosersCard] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [7] [MarketGainersLosersCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun MarketGainersLosersCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -180,7 +178,7 @@ fun MarketGainersLosersCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [MarketGainersLosersCard] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [7] [MarketGainersLosersCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun MarketGainersLosersCardLightPreview() {
     PulseTheme(darkTheme = false) {

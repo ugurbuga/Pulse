@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,8 +22,8 @@ import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 fun HeaderBackgroundGlow(
     modifier: Modifier = Modifier
 ) {
-    val primaryColor = PulseColors.colors.primary
-    val secondaryColor = PulseColors.colors.secondary
+    val primaryColor = Color(0xFF8A61)
+    val secondaryColor = Color(0xC7E98A)
 
     Box(
         modifier = modifier
@@ -44,8 +45,11 @@ fun HeaderBackgroundGlow(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            secondaryColor.copy(alpha = 0.6f),
-                            secondaryColor.copy(alpha = 0.3f),
+                            secondaryColor.copy(alpha = 1f),
+                            secondaryColor.copy(alpha = 1f),
+                            secondaryColor.copy(alpha = 0.75f),
+                            secondaryColor.copy(alpha = 0.5f),
+                            secondaryColor.copy(alpha = 0.25f),
                             secondaryColor.copy(alpha = 0.0f)
                         ),
                         startY = 0f,
@@ -59,8 +63,11 @@ fun HeaderBackgroundGlow(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            primaryColor.copy(alpha = 0.6f),
-                            primaryColor.copy(alpha = 0.3f),
+                            primaryColor.copy(alpha = 1f),
+                            primaryColor.copy(alpha = 1f),
+                            primaryColor.copy(alpha = 0.75f),
+                            primaryColor.copy(alpha = 0.5f),
+                            primaryColor.copy(alpha = 0.25f),
                             primaryColor.copy(alpha = 0.0f)
                         ),
                         startY = 0f,
@@ -74,7 +81,7 @@ fun HeaderBackgroundGlow(
     }
 }
 
-@Preview(name = "[DesignSystem] [HeaderBackgroundGlow] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun HeaderBackgroundGlowDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -88,7 +95,7 @@ fun HeaderBackgroundGlowDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [HeaderBackgroundGlow] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [4] [HeaderBackgroundGlow] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun HeaderBackgroundGlowLightPreview() {
     PulseTheme(darkTheme = false) {

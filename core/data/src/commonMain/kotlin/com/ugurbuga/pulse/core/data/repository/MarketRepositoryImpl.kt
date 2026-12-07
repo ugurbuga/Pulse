@@ -2,10 +2,10 @@ package com.ugurbuga.pulse.core.data.repository
 
 import com.ugurbuga.pulse.core.data.dto.TickDto
 import com.ugurbuga.pulse.core.data.remote.MarketSnapshotApi
+import com.ugurbuga.pulse.core.data.remote.RemoteSymbolDto
 import com.ugurbuga.pulse.core.data.remote.SignalRClient
 import com.ugurbuga.pulse.core.domain.model.ConnectionStatus
 import com.ugurbuga.pulse.core.domain.model.CurrencyTick
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 import com.ugurbuga.pulse.core.domain.model.TickHistoryPoint
 import com.ugurbuga.pulse.core.domain.repository.MarketRepository
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 import kotlin.random.Random
 
 class MarketRepositoryImpl(
@@ -25,27 +27,23 @@ class MarketRepositoryImpl(
 
     private val scope = CoroutineScope(Dispatchers.Default)
     private var job: Job? = null
+    private var subscriptionJob: Job? = null
 
-    private val _ticksStream = MutableStateFlow<Map<MarketSymbol, CurrencyTick>>(emptyMap())
-    override val ticksStream: StateFlow<Map<MarketSymbol, CurrencyTick>> = _ticksStream.asStateFlow()
+    private val _ticksStream = MutableStateFlow<Map<String, CurrencyTick>>(emptyMap())
+    override val ticksStream: StateFlow<Map<String, CurrencyTick>> = _ticksStream.asStateFlow()
 
     override val connectionStatus: StateFlow<ConnectionStatus> = signalRClient.connectionStatus
 
-    private val _priceHistoryStream = MutableStateFlow<Map<MarketSymbol, List<TickHistoryPoint>>>(emptyMap())
-    override val priceHistoryStream: StateFlow<Map<MarketSymbol, List<TickHistoryPoint>>> = _priceHistoryStream.asStateFlow()
+    private val _priceHistoryStream = MutableStateFlow<Map<String, List<TickHistoryPoint>>>(emptyMap())
+    override val priceHistoryStream: StateFlow<Map<String, List<TickHistoryPoint>>> = _priceHistoryStream.asStateFlow()
+
+    suspend fun fetchRemoteSymbols(): List<RemoteSymbolDto> = withContext(Dispatchers.Default) {
+        snapshotApi.fetchSymbolsWithDays(7)
+    }
 
     override fun connect() {
-        val symbols = MarketSymbol.defaultList.map { it.code }
-
-        // Start listening to live SignalR ticks
-        signalRClient.start(symbols)
-
         job?.cancel()
         job = scope.launch {
-            // Initial snapshot fetch
-            val snapshotList = snapshotApi.fetchLatestTicks(symbols)
-            snapshotList.forEach { processTickDto(it) }
-
             // Real-time tick collection from SignalR
             launch {
                 signalRClient.tickFlow.collect { dto ->
@@ -59,7 +57,7 @@ class MarketRepositoryImpl(
                     delay(1500)
                     val currentTicks = _ticksStream.value
                     if (currentTicks.isNotEmpty()) {
-                        val randomSymbol = MarketSymbol.defaultList.random()
+                        val randomSymbol = currentTicks.keys.random()
                         val existingTick = currentTicks[randomSymbol]
                         if (existingTick != null) {
                             val factor = if (Random.nextBoolean()) 1.0002 else 0.9998
@@ -67,7 +65,7 @@ class MarketRepositoryImpl(
                             val newBid = existingTick.bid * factor
                             val newAsk = existingTick.ask * factor
                             val simulatedDto = TickDto(
-                                symbol = randomSymbol.code,
+                                symbol = randomSymbol,
                                 bid = newBid,
                                 ask = newAsk,
                                 mid = newMid,
@@ -82,9 +80,25 @@ class MarketRepositoryImpl(
         }
     }
 
+    override fun updateSubscriptions(symbols: List<String>) {
+        subscriptionJob?.cancel()
+        subscriptionJob = scope.launch {
+            // Restart socket connection with new symbols cleanly
+            signalRClient.stop()
+            if (symbols.isNotEmpty()) {
+                signalRClient.start(symbols)
+                val snapshotList = withContext(Dispatchers.Default) {
+                    snapshotApi.fetchLatestTicks(symbols)
+                }
+                snapshotList.forEach { processTickDto(it) }
+            } else {
+                _ticksStream.value = emptyMap()
+            }
+        }
+    }
+
     private fun processTickDto(dto: TickDto) {
         val rawSymbol = dto.symbol ?: return
-        val symbol = MarketSymbol.fromCode(rawSymbol) ?: return
 
         val bid = dto.bid ?: return
         val ask = dto.ask ?: return
@@ -93,26 +107,27 @@ class MarketRepositoryImpl(
         val marketState = dto.marketState ?: "open"
 
         val tick = CurrencyTick(
-            symbol = symbol,
+            symbol = rawSymbol,
             bid = bid,
             ask = ask,
             mid = mid,
             dayDiffPercent = dayDiffPercent,
             marketState = marketState,
-            timestamp = 1700000000000L
+            timestamp = Clock.System.now().toEpochMilliseconds()
         )
 
-        _ticksStream.value = _ticksStream.value + (symbol to tick)
+        _ticksStream.value = _ticksStream.value + (rawSymbol to tick)
 
-        // Update history: keep ALL points collected while the app is open
-        val currentHistory = _priceHistoryStream.value[symbol] ?: emptyList()
-        val newHistory = currentHistory + TickHistoryPoint(tick.timestamp, tick.mid)
-        _priceHistoryStream.value = _priceHistoryStream.value + (symbol to newHistory)
+        val currentHistory = _priceHistoryStream.value[rawSymbol] ?: emptyList()
+        val newHistory = (currentHistory + TickHistoryPoint(tick.timestamp, tick.mid)).takeLast(200)
+        _priceHistoryStream.value = _priceHistoryStream.value + (rawSymbol to newHistory)
     }
 
     override fun disconnect() {
         job?.cancel()
         job = null
+        subscriptionJob?.cancel()
+        subscriptionJob = null
         signalRClient.stop()
     }
 }

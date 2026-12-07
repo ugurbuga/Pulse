@@ -140,7 +140,7 @@ fun EconomicCalendarCard(
     }
 }
 
-@Preview(name = "[DesignSystem] [EconomicCalendarCard] [Default] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
+@Preview(name = "[DesignSystem] [3] [EconomicCalendarCard] [Dark]", showBackground = true, backgroundColor = 0xFF171A18)
 @Composable
 fun EconomicCalendarCardDarkPreview() {
     PulseTheme(darkTheme = true) {
@@ -150,7 +150,7 @@ fun EconomicCalendarCardDarkPreview() {
     }
 }
 
-@Preview(name = "[DesignSystem] [EconomicCalendarCard] [Default] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
+@Preview(name = "[DesignSystem] [3] [EconomicCalendarCard] [Light]", showBackground = true, backgroundColor = 0xFFF6F7F4)
 @Composable
 fun EconomicCalendarCardLightPreview() {
     PulseTheme(darkTheme = false) {

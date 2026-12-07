@@ -7,7 +7,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import com.ugurbuga.pulse.core.domain.model.CurrencyUnit
 import com.ugurbuga.pulse.core.domain.model.MarketCategory
-import com.ugurbuga.pulse.core.domain.model.MarketSymbol
 
 fun CurrencyUnit.toNameResource(): StringResource {
     return when (this) {
@@ -66,16 +65,4 @@ fun CurrencyUnit.rememberLocalizedName(): String {
 @Composable
 fun MarketCategory.rememberLocalizedTitle(): String {
     return stringResource(this.toTitleResource())
-}
-
-@Composable
-fun MarketSymbol.rememberDisplayName(): String {
-    return stringResource(Res.string.display_format, base.code, quote.code)
-}
-
-@Composable
-fun MarketSymbol.rememberDescription(): String {
-    val baseName = stringResource(base.toNameResource())
-    val quoteName = stringResource(quote.toNameResource())
-    return stringResource(Res.string.description_format, baseName, quoteName)
 }

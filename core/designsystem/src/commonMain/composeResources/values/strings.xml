@@ -3,7 +3,7 @@
     <string name="app_title">pulse.</string>
     <string name="app_subtitle">Live Market &amp; Currency Tracker</string>
     <string name="status_connecting">Connecting…</string>
-    <string name="status_live">Live feed</string>
+    <string name="status_live">LIVE</string>
     <string name="status_reconnecting">Reconnecting…</string>
     <string name="status_disconnected">Disconnected</string>
     <string name="hero_eyebrow">Performance overview</string>
@@ -46,6 +46,8 @@
 
     <!-- Converter -->
     <string name="converter_title">Currency Converter</string>
+    <string name="converter_banner_note">To convert more units, add assets from the Assets page.</string>
+    <string name="add_assets_btn">Add Assets</string>
     <string name="amount_label">Amount</string>
     <string name="source_unit">Source Currency</string>
     <string name="target_unit">Target Currency</string>
@@ -54,18 +56,23 @@
     <string name="convertible_units">Convertible Units</string>
     <string name="swap">Swap</string>
 
-    <!-- Favorites -->
+    <!-- Favorites / Assets -->
     <string name="favorites_title">Favorite Instruments</string>
     <string name="favorites_empty">No favorite instruments added yet. Tap the ⭐ icon on any card to add it to your favorites.</string>
+    <string name="assets_title">Assets</string>
+    <string name="assets_search_placeholder">Search symbol or asset…</string>
+    <string name="assets_not_found">No assets found.</string>
+    <string name="search_icon_desc">Search</string>
+    <string name="select_icon_desc">Select</string>
 
     <!-- Charts -->
     <string name="charts_title">Market Charts</string>
 
     <!-- Navigation Tabs -->
     <string name="tab_home">Markets</string>
-    <string name="tab_charts">Charts</string>
     <string name="tab_converter">Converter</string>
-    <string name="tab_favorites">Favorites</string>
+    <string name="tab_favorites">Assets</string>
+    <string name="tab_news">News</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Categories -->
@@ -178,4 +185,25 @@
     <string name="live_price_format">Live Price: %1$s</string>
     <string name="range_format">Range: %1$s - %2$s</string>
     <string name="precision_format">%1$d Digits</string>
+    <string name="loading_live_data">Loading live data…</string>
+    <string name="market_news_title">Market News</string>
+    <string name="loading_news">Loading market news…</string>
+    <string name="news_not_found">No market news available.</string>
+    <string name="news_detail_title">Market News Detail</string>
+    <string name="go_to_source">Go to Source</string>
+    <string name="prev_news">← Previous News</string>
+    <string name="next_news">Next News →</string>
+    <string name="technical_analysis_title">Technical Analysis (Indicators)</string>
+    <string name="trend_bullish">Bullish</string>
+    <string name="trend_bearish">Bearish</string>
+    <string name="sma_20">SMA 20 (Moving Avg)</string>
+    <string name="sma_50">SMA 50 (Moving Avg)</string>
+    <string name="rsi_14">RSI 14 (Momentum)</string>
+    <string name="data_provider_footer">Data provided by BiQuote · MT5 Feed</string>
+    <string name="source_last_update">Source: ScoreCM.com · Last update: </string>
+    <string name="calculate_amount_label">Amount to Calculate</string>
+    <string name="y_max_format">Y Max: %s</string>
+    <string name="points_format">%d Points (%s)</string>
+    <string name="x_label">X: %s</string>
+    <string name="y_min_label">Y Min: %s</string>
 </resources>

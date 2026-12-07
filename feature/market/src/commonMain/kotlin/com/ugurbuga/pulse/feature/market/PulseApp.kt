@@ -2,12 +2,14 @@ package com.ugurbuga.pulse.feature.market
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,13 +20,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import com.ugurbuga.pulse.core.data.local.LocalSettingsStorage
 import com.ugurbuga.pulse.core.designsystem.component.BottomNavigationBar
-import com.ugurbuga.pulse.core.designsystem.component.HeaderBackgroundGlow
 import com.ugurbuga.pulse.core.designsystem.theme.PulseColors
 import com.ugurbuga.pulse.core.designsystem.theme.PulseTheme
 import com.ugurbuga.pulse.core.domain.model.MarketTabId
 import com.ugurbuga.pulse.core.domain.model.ThemeOption
 import com.ugurbuga.pulse.core.domain.model.UserSettings
+
+fun loadUserSettings(): UserSettings {
+    val initialTabStr = LocalSettingsStorage.getString("initial_tab", MarketTabId.HOME.name)
+    val initialTab = runCatching { MarketTabId.valueOf(initialTabStr) }.getOrDefault(MarketTabId.HOME)
+
+    val allTabs = MarketTabId.entries.toList()
+    val tabOrderStr = LocalSettingsStorage.getString("tab_order", "")
+    val tabOrder = if (tabOrderStr.isNotBlank()) {
+        val parsed = tabOrderStr.split(",").mapNotNull { runCatching { MarketTabId.valueOf(it.trim()) }.getOrNull() }
+        if (parsed.size == allTabs.size && parsed.containsAll(allTabs)) {
+            parsed
+        } else {
+            UserSettings().tabOrder
+        }
+    } else {
+        UserSettings().tabOrder
+    }
+
+    val themeOptionStr = LocalSettingsStorage.getString("theme_option", ThemeOption.DARK.name)
+    val themeOption = runCatching { ThemeOption.valueOf(themeOptionStr) }.getOrDefault(ThemeOption.DARK)
+
+    return UserSettings(
+        themeOption = themeOption,
+        initialTab = if (allTabs.contains(initialTab)) initialTab else MarketTabId.HOME,
+        tabOrder = tabOrder
+    )
+}
+
+fun saveUserSettings(settings: UserSettings) {
+    LocalSettingsStorage.putString("initial_tab", settings.initialTab.name)
+    LocalSettingsStorage.putString("tab_order", settings.tabOrder.joinToString(",") { it.name })
+    LocalSettingsStorage.putString("theme_option", settings.themeOption.name)
+}
 
 @Composable
 fun MarketOverviewRoute(
@@ -49,9 +84,19 @@ fun PulseApp(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var userSettings by remember { mutableStateOf(UserSettings()) }
+    var userSettings by remember { mutableStateOf(loadUserSettings()) }
     var selectedTab by remember { mutableStateOf(userSettings.initialTab) }
     val focusManager = LocalFocusManager.current
+
+    val systemDark = isSystemInDarkTheme()
+    val currentIsDark = when (userSettings.themeOption) {
+        ThemeOption.DARK -> true
+        ThemeOption.LIGHT -> false
+        ThemeOption.SYSTEM -> systemDark
+    }
+    LaunchedEffect(userSettings.themeOption, systemDark) {
+        viewModel.setDarkTheme(currentIsDark)
+    }
 
     PulseTheme(darkTheme = uiState.isDarkTheme) {
         Box(
@@ -65,11 +110,6 @@ fun PulseApp(
                     })
                 }
         ) {
-            // Core Global Header Background Glow (Behind all tabs)
-            HeaderBackgroundGlow(
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -85,43 +125,55 @@ fun PulseApp(
                             onSelectCategory = { cat -> viewModel.selectCategory(cat) },
                             onSearchQueryChange = { query -> viewModel.setSearchQuery(query) },
                             onToggleFavorite = { sym -> viewModel.toggleFavorite(sym) },
-                            onSetAlert = { sym, price -> viewModel.setPriceAlert(sym, price) }
+                            onNavigateToAssets = { selectedTab = MarketTabId.FAVORITES },
+                            onReconnect = { viewModel.reconnect() }
                         )
-                    }
-                    MarketTabId.CHARTS -> {
-                        ChartsScreen()
                     }
                     MarketTabId.CONVERTER -> {
-                        ConverterScreen(ticks = uiState.ticks)
+                        ConverterScreen(
+                            ticks = uiState.ticks,
+                            onNavigateToAssets = { selectedTab = MarketTabId.FAVORITES }
+                        )
                     }
                     MarketTabId.FAVORITES -> {
-                        FavoritesScreen(
-                            ticks = uiState.ticks,
-                            favoriteSymbols = uiState.favoriteSymbols,
-                            priceHistory = uiState.priceHistory,
+                        AssetsScreen(
+                            state = uiState,
                             onToggleFavorite = { sym -> viewModel.toggleFavorite(sym) },
-                            onSymbolSelected = { symbol ->
-                                viewModel.selectSymbol(symbol)
-                                viewModel.showDetail(symbol)
-                            }
+                            onSearchQueryChange = { query -> viewModel.setAssetsSearchQuery(query) },
+                            onCategoryChange = { cat -> viewModel.setAssetsCategory(cat) }
                         )
+                    }
+                    MarketTabId.NEWS -> {
+                        NewsScreen()
                     }
                     MarketTabId.SETTINGS -> {
                         SettingsScreen(
                             userSettings = userSettings,
                             onThemeSelect = { option ->
-                                userSettings = userSettings.copy(themeOption = option)
-                                if (option == ThemeOption.LIGHT && uiState.isDarkTheme) viewModel.toggleTheme()
-                                else if (option == ThemeOption.DARK && !uiState.isDarkTheme) viewModel.toggleTheme()
+                                val updated = userSettings.copy(themeOption = option)
+                                userSettings = updated
+                                saveUserSettings(updated)
+                                val newIsDark = when (option) {
+                                    ThemeOption.DARK -> true
+                                    ThemeOption.LIGHT -> false
+                                    ThemeOption.SYSTEM -> systemDark
+                                }
+                                viewModel.setDarkTheme(newIsDark)
                             },
                             onInitialTabSelect = { tab ->
-                                userSettings = userSettings.copy(initialTab = tab)
+                                val updated = userSettings.copy(initialTab = tab)
+                                userSettings = updated
+                                saveUserSettings(updated)
                             },
                             onReorderTabs = { newOrder ->
-                                userSettings = userSettings.copy(tabOrder = newOrder)
+                                val updated = userSettings.copy(tabOrder = newOrder)
+                                userSettings = updated
+                                saveUserSettings(updated)
                             },
                             onResetDefaults = {
-                                userSettings = UserSettings()
+                                val updated = UserSettings()
+                                userSettings = updated
+                                saveUserSettings(updated)
                             },
                             onOpenNetworkInspector = onOpenNetworkInspector,
                             onOpenPrevioCatalog = onOpenPrevioCatalog
